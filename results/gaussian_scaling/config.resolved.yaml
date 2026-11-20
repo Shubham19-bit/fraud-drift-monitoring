@@ -1,0 +1,49 @@
+alert_fpr: 0.05
+detectors:
+- psi_x1
+- psi_max
+- ks_x1
+- alert_rate
+- bbsd_ks
+- fwdt_static
+false_alarm: 0.05
+fwdt_bins: 20
+generator:
+  mimicry_m: 0.35
+  train_n: 100000
+  train_pi: 0.1
+n_bins: 10
+name: gaussian_scaling
+power_target: 0.8
+prevalence:
+- 0.002
+- 0.005
+- 0.01
+- 0.02
+- 0.05
+- 0.1
+pseudocount: 0.5
+reference_n: 200000
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+smoke_mode: false
+theory_feature: 0
+window_sizes:
+- 500
+- 1000
+- 2000
+- 5000
+- 10000
+- 20000
+- 50000
+- 100000
+- 200000
+- 500000
+windows:
+  min_per_cell: 100
+  per_cell: 500
+  row_budget_per_cell: 50000000

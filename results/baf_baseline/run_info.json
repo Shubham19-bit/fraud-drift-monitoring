@@ -1,0 +1,10 @@
+{
+  "name": "baf_baseline",
+  "status": "complete",
+  "smoke_mode": false,
+  "seconds": 5971.036,
+  "cells_recorded": 66,
+  "python": "3.13.3",
+  "numpy": "2.5.4",
+  "platform": "Windows-11-10.0.26200-SP0"
+}

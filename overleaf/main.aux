@@ -1,0 +1,83 @@
+\relax 
+\citation{siddiqi2006scorecards,rabanser2019failing}
+\citation{dalpozzolo2014lessons}
+\citation{gama2014survey}
+\citation{rabanser2019failing}
+\citation{lipton2018bbse}
+\citation{siddiqi2006scorecards}
+\citation{dupisanie2020population,dupisanie2023critical}
+\citation{korycki2021imbalanced}
+\citation{donoho2004higher}
+\providecommand \oddpage@label [2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{1}{}\protected@file@percent }
+\newlabel{sec:related}{{II}{1}{}{section.2}{}}
+\citation{dalpozzolo2014lessons}
+\citation{jesus2022turning}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Problem Setup and Theory}{2}{}\protected@file@percent }
+\newlabel{sec:theory}{{III}{2}{}{section.3}{}}
+\newlabel{eq:nstar}{{3}{2}{}{equation.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Method: Fraud-Weighted Drift Test}{2}{}\protected@file@percent }
+\newlabel{sec:method}{{IV}{2}{}{section.4}{}}
+\newlabel{eq:weights}{{5}{2}{}{equation.5}{}}
+\citation{jesus2022turning}
+\citation{ke2017lightgbm}
+\citation{gretton2012kernel}
+\citation{lopezpaz2017revisiting}
+\citation{rabanser2019failing}
+\citation{jesus2022turning}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Test performance on BAF (months 6 and 7), thresholds from month 5; mean (SD) over five seeds. Recall is at 5\% FPR; the FPR ratio is FPR(age $<50$) over FPR(age $\geq 50$) for LightGBM; logistic regression has no seed SD.}}{3}{}\protected@file@percent }
+\newlabel{tab:baseline}{{I}{3}{}{table.1}{}}
+\newlabel{eq:vardelayed}{{6}{3}{}{equation.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Experimental Setup}{3}{}\protected@file@percent }
+\newlabel{sec:setup}{{V}{3}{}{section.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Log-log slope of $n^*$ against $\pi $ on the Gaussian generator (uncensored $\pi $ levels only). The pooled slope is the primary estimate; the per-seed mean is a stability check.}}{4}{}\protected@file@percent }
+\newlabel{tab:slopes}{{II}{4}{}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Minimum detectable window size $n^*$ against fraud prevalence $\pi $ on the Gaussian generator for six detectors; the dashed line is the PSI theory of Eq.~\eqref  {eq:nstar}. Hollow triangles are right-censored points at the largest window evaluated.}}{4}{}\protected@file@percent }
+\newlabel{fig:scaling}{{1}{4}{}{figure.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Results}{4}{}\protected@file@percent }
+\newlabel{sec:results}{{VI}{4}{}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Scaling on a synthetic generator}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Detector power on BAF under fraud mimicry}{4}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Smallest window $n^*$ with 80\% power at $\pi =0.03$, headline mimicry, log-interpolated, with the grid sizes either side of the crossing in parentheses. ``$>$50,000'': right-censored; ``$\leq $1,000'': reached at the smallest window. FWDT-delayed with stale labels gives the same values.}}{4}{}\protected@file@percent }
+\newlabel{tab:nstar}{{III}{4}{}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Population shift, natural drift and what drifts}{4}{}\protected@file@percent }
+\newlabel{sec:shift}{{\mbox  {VI-C}}{4}{}{subsection.6.3}{}}
+\newlabel{sec:drift}{{\mbox  {VI-C}}{4}{}{subsection.6.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Detection power at $n=20{,}000$ under headline mimicry ($t=0.5$, $k=5$): mean (SD over five seeds), 5\% nominal false-alarm rate.}}{5}{}\protected@file@percent }
+\newlabel{tab:power}{{IV}{5}{}{table.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Detection power against window size $n$ at $\pi =0.01$ under headline mimicry, for Base, IV and V (left to right). The dashed top curve is the labelled monitor, which reads outcomes.}}{5}{}\protected@file@percent }
+\newlabel{fig:power}{{2}{5}{}{figure.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Alarm cosine between FWDT's weights and the expected shift of the score-bin proportions against fraud prevalence, for natural drift (solid) and headline mimicry (dashed). Positive values raise the one-sided alarm; whiskers are the SD over five seeds.}}{5}{}\protected@file@percent }
+\newlabel{fig:angle}{{3}{5}{}{figure.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Share of rows in each value band (deciles of the reference month; 1 is the lowest band) in month 5 and in months 6 and 7. Left: Base, \mbox  {\textit  {velocity\_4w}}, all rows. Middle: Variant V, \mbox  {\textit  {x2}}, all rows. Right: Variant V, \mbox  {\textit  {x2}}, fraud rows only.}}{6}{}\protected@file@percent }
+\newlabel{fig:drift}{{4}{6}{}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces The data of Table~\ref {tab:advpower} as bars, for Base, IV and V (left to right), with the 50\%-coverage monitor-aware attacker added. Whiskers are the SD over five seeds; the dashed line is the 5\% false-alarm level.}}{6}{}\protected@file@percent }
+\newlabel{fig:adaptive}{{5}{6}{}{figure.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Alarm rate at $\pi =0.01$, $n=5{,}000$ under a legitimate-population shift ($\delta =0.5$) and natural drift (months 6 and 7), mean over five seeds.}}{6}{}\protected@file@percent }
+\newlabel{tab:shift}{{V}{6}{}{table.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Detection power at $\pi =0.01$, $n=20{,}000$, $k=5$ for Base / IV / V. Monitor-aware: monitors cover all features; the 50\%-coverage results differ by at most 0.04{}.}}{6}{}\protected@file@percent }
+\newlabel{tab:advpower}{{VI}{6}{}{table.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Adaptive attackers and operating cost}{6}{}\protected@file@percent }
+\newlabel{sec:adaptive}{{\mbox  {VI-D}}{6}{}{subsection.6.4}{}}
+\bibstyle{IEEEtran}
+\bibdata{references}
+\bibcite{siddiqi2006scorecards}{1}
+\bibcite{rabanser2019failing}{2}
+\bibcite{dalpozzolo2014lessons}{3}
+\bibcite{gama2014survey}{4}
+\bibcite{lipton2018bbse}{5}
+\bibcite{dupisanie2020population}{6}
+\bibcite{dupisanie2023critical}{7}
+\bibcite{korycki2021imbalanced}{8}
+\bibcite{donoho2004higher}{9}
+\bibcite{jesus2022turning}{10}
+\bibcite{ke2017lightgbm}{11}
+\bibcite{gretton2012kernel}{12}
+\bibcite{lopezpaz2017revisiting}{13}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Limitations}{7}{}\protected@file@percent }
+\newlabel{sec:limits}{{VII}{7}{}{section.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}Conclusion}{7}{}\protected@file@percent }
+\newlabel{sec:conclusion}{{VIII}{7}{}{section.8}{}}
+\@writefile{toc}{\contentsline {section}{References}{7}{}\protected@file@percent }
+\gdef \@abspage@last{7}

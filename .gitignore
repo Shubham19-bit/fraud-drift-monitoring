@@ -1,0 +1,10 @@
+﻿*.csv
+*.parquet
+*.zip
+data/
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+*.pkl

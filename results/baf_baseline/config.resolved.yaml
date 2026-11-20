@@ -1,0 +1,29 @@
+cache_dir: null
+fpr_points:
+- 0.01
+- 0.05
+models:
+- logistic
+- lightgbm
+name: baf_baseline
+num_threads: 1
+raw_dir: null
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+smoke_mode: false
+subsample_frac: null
+tune:
+  metric: recall_at_5fpr
+  share_across_seeds: true
+  trials: 30
+variants:
+- Base
+- I
+- II
+- III
+- IV
+- V

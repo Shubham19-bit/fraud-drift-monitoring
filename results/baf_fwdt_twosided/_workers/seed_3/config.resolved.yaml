@@ -1,0 +1,61 @@
+alert_fpr: 0.05
+cache_dir: null
+calibration_split: 0.5
+detector_max_windows: {}
+detectors:
+- alert_rate
+- fwdt_static
+- fwdt_static_2s
+false_alarm: 0.05
+fwdt_bins: 20
+headline_scenario: mimicry_a0.5_k5
+heavy_scope: headline
+label_sources:
+- fresh
+- stale
+max_samples: 1000
+min_windows: 100
+model:
+  num_threads: 1
+  params_from: results/baf_baseline/baf_baseline_params.json
+n_bins: 10
+name: baf_fwdt_twosided
+power_target: 0.8
+prevalence:
+- 0.002
+- 0.005
+- 0.01
+- 0.03
+pseudocount: 0.5
+raw_dir: null
+recent_n: 20000
+reference_at: window
+reference_n: 100000
+row_budget_per_scenario: 5000000
+scenario_source: calibration
+scenarios:
+  benign:
+    delta:
+    - 0.5
+    direction: to_fraud
+    k: 5
+  mimicry:
+    alpha:
+    - 0.5
+    k:
+    - 5
+seeds:
+- 3
+smoke_mode: false
+threshold_share: 0.75
+variants:
+- Base
+- IV
+- V
+window_sizes:
+- 1000
+- 2000
+- 5000
+- 10000
+- 20000
+windows_per_cell: 300

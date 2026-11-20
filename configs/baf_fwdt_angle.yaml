@@ -1,0 +1,36 @@
+name: baf_fwdt_angle
+seeds: [0, 1, 2, 3, 4]
+raw_dir: null            # null = data/raw
+cache_dir: null          # null = data/processed
+variants: [Base, IV, V]
+prevalence: [0.002, 0.005, 0.01, 0.03]   # as in configs/baf_monitoring.yaml
+
+# Everything below that is also in configs/baf_monitoring.yaml must match it, so the model, the
+# detector reference and the pools are the ones the monitoring run used.
+model:
+  params_from: results/baf_baseline/baf_baseline_params.json
+  num_threads: 1
+calibration_split: 0.5
+scenario_source: calibration
+reference_n: 100000
+fwdt_bins: 20
+pseudocount: 0.5
+false_alarm: 0.05
+power_target: 0.8
+scenarios:
+  mimicry:
+    alpha: [0.5]
+    k: [5]
+  benign:
+    delta: [0.5]
+    k: 5
+    direction: to_fraud
+
+# Scenario pools whose bin shift is compared with FWDT's weights (null_halfA is always added).
+angle_scenarios: [natural, mimicry_a0.5_k5, benign_d0.5]
+
+smoke:
+  seeds: [0]
+  variants: [Base]
+  prevalence: [0.05]
+  reference_n: 20000

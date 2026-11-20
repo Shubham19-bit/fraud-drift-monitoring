@@ -1,0 +1,8 @@
+name: check_data
+seeds: [0]
+raw_dir: null            # null = data/raw
+cache_dir: null          # null = data/processed
+variants: [Base, I, II, III, IV, V]
+
+smoke:
+  variants: [Base]

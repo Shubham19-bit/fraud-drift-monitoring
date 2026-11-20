@@ -1,0 +1,21 @@
+name: baf_drift_explain
+seeds: [0, 1, 2, 3, 4]
+raw_dir: null            # null = data/raw
+cache_dir: null          # null = data/processed
+variants: [Base, IV, V]  # the variants used in the monitoring experiments
+model:
+  params_from: results/baf_baseline/baf_baseline_params.json
+  num_threads: 1
+reference_month: 5       # same reference window as the detectors (validation month)
+test_months: [6, 7]
+n_bins: 10               # reference-decile bins, as for PSI in the monitoring grid
+pseudocount: 0.5
+top_gain_k: 5            # features the mimicry scenarios move (LightGBM gain, as in the paper)
+top_features_plot: 8
+hidden_psi_max: 0.01     # example figure: a feature counts as "stable overall" below this PSI
+
+smoke:
+  seeds: [0]
+  variants: [Base]
+  top_gain_k: 5
+  train_subsample: 0.03  # smoke only: fraction of training rows used for the model

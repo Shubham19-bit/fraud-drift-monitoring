@@ -1,0 +1,21 @@
+name: baf_baseline
+seeds: [0, 1, 2, 3, 4]
+raw_dir: null            # null = data/raw
+cache_dir: null          # null = data/processed
+variants: [Base, I, II, III, IV, V]
+models: [logistic, lightgbm]
+fpr_points: [0.01, 0.05] # operating points; thresholds are set on validation (month 5) only
+subsample_frac: null     # e.g. 0.05 for quick runs (fixed seed, applied before splitting)
+num_threads: 1           # LightGBM threads; >1 can change results in the last bits
+
+tune:
+  trials: 30             # random-search trials on the validation month (<= 30 per PLAN.md)
+  metric: recall_at_5fpr # recall_at_5fpr | recall_at_1fpr | average_precision
+  share_across_seeds: true   # search once per variant (first seed), reuse for all seeds
+
+smoke:
+  seeds: [0]
+  variants: [Base]
+  subsample_frac: 0.05
+  tune:
+    trials: 3

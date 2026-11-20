@@ -1,0 +1,10 @@
+{
+  "name": "baf_drift_explain",
+  "status": "complete",
+  "smoke_mode": false,
+  "seconds": 406.259,
+  "cells_recorded": 3,
+  "python": "3.13.3",
+  "numpy": "2.5.4",
+  "platform": "Windows-11-10.0.26200-SP0"
+}

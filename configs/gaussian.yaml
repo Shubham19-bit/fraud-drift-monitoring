@@ -1,0 +1,37 @@
+name: gaussian_scaling
+seeds: [0, 1, 2, 3, 4]
+
+generator:
+  mimicry_m: 0.35        # fraud offset multiplier of X1-X4 in the mimicry scenario
+  train_n: 100000        # rows used to fit the logistic scoring model (one model per seed)
+  train_pi: 0.1          # prevalence of the model's training sample (class_weight=balanced)
+
+reference_n: 200000      # reference sample size N (drawn at the cell's prevalence)
+prevalence: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1]
+window_sizes: [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000]
+
+windows:
+  per_cell: 500          # null windows and mimicry windows per (seed, pi, n) cell
+  min_per_cell: 100      # never fewer than this, even for the largest windows
+  row_budget_per_cell: 50000000   # cap on rows per scenario per cell; null = no cap (exactly per_cell)
+
+n_bins: 10               # PSI bins (reference deciles)
+pseudocount: 0.5
+fwdt_bins: 20            # score bins for FWDT
+alert_fpr: 0.05          # alert-rate threshold = 95th percentile of legitimate reference scores
+false_alarm: 0.05        # detector thresholds = (1 - false_alarm) quantile of null statistics
+power_target: 0.8
+detectors: [psi_x1, psi_max, ks_x1, alert_rate, bbsd_ks, fwdt_static]
+theory_feature: 0        # zero-based feature whose D defines the PSI theory line (X1)
+
+smoke:
+  seeds: [0]
+  reference_n: 20000
+  generator:
+    train_n: 20000
+  prevalence: [0.05, 0.1]
+  window_sizes: [500, 2000, 10000]
+  windows:
+    per_cell: 40
+    min_per_cell: 40
+    row_budget_per_cell: null

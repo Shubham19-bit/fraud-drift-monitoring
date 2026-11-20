@@ -1,0 +1,47 @@
+alert_fpr: 0.05
+cache_dir: null
+cost:
+  capacity_frac:
+  - 0.01
+  cf_over_lbar:
+  - 0.01
+  cq_over_cf: 5.0
+  loss_modes:
+  - limit
+detectors:
+- psi_max
+- alert_rate
+- fwdt_static
+fwdt_bins: 20
+headline_cost:
+  K: 0.01
+  cf: 0.01
+  loss: limit
+max_samples: 400
+model:
+  num_threads: 1
+  params_from: results/baf_baseline/baf_baseline_params.json
+monitor:
+  false_alarm: 0.05
+  n: 3000
+  null_windows: 20
+n_bins: 10
+name: baf_cost_fairness
+protocol:
+  calib_month: 3
+  delay: 1
+  eval_months:
+  - 4
+  - 5
+  holdout_frac: 0.3
+  initial_train_months:
+  - 0
+  - 1
+  - 2
+pseudocount: 0.5
+raw_dir: null
+seeds:
+- 0
+smoke_mode: true
+variants:
+- Base

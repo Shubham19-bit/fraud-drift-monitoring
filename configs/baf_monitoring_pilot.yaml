@@ -1,0 +1,65 @@
+# One-seed pilot on Base: small grid, about 20 minutes. Run before the full config.
+name: baf_monitoring_pilot
+seeds:
+- 0
+raw_dir: null
+cache_dir: null
+variants:
+- Base
+prevalence:
+- 0.005
+- 0.01
+- 0.03
+window_sizes:
+- 2000
+- 10000
+- 50000
+windows_per_cell: 100
+min_windows: 100
+row_budget_per_scenario: null
+model:
+  params_from: results/baf_baseline/baf_baseline_params.json
+  num_threads: 1
+reference_at: window      # window = detector reference resampled at each cell's pi (see code)
+reference_n: 100000        # rows in that resampled reference
+calibration_split: 0.5
+threshold_share: 0.75
+false_alarm: 0.05
+power_target: 0.8
+detectors:
+- psi_max
+- ks_bonf
+- mmd
+- c2st
+- bbsd_ks
+- alert_rate
+- fwdt_static
+- fwdt_delayed
+- labelled
+detector_max_windows:
+  mmd: 30
+  c2st: 15
+heavy_scope: headline
+label_sources:
+- fresh
+- stale
+recent_n: 20000
+n_bins: 10
+pseudocount: 0.5
+fwdt_bins: 20
+alert_fpr: 0.05
+max_samples: 1000
+scenario_source: calibration
+scenarios:
+  mimicry:
+    alpha:
+    - 0.5
+    - 1.0
+    k:
+    - 5
+  benign:
+    delta:
+    - 0.5
+    k: 5
+    direction: to_fraud
+headline_scenario: mimicry_a0.5_k5

@@ -1,0 +1,18 @@
+{
+  "monitoring_power": {
+    "path": "results/baf_monitoring/baf_monitoring_power.csv",
+    "sha256": "28abce9830330383c5cb2fc6af02b3c084fd745fbf84ba9c6711a9aaaf8c141f"
+  },
+  "adaptive_power": {
+    "path": "results/baf_adaptive/baf_adaptive_power.csv",
+    "sha256": "e72eee7daab153c7479f036d13e516dc3fda77ff4502d54949d0b63737cf68d7"
+  },
+  "cost_records": {
+    "path": "results/baf_cost_fairness/baf_cost_fairness_records.csv",
+    "sha256": "75398b52ce3208b8ee54ddf575d70b4a2deaa8e9bb10118504f0b83ead25afe5"
+  },
+  "fairness_delta": {
+    "path": "results/baf_cost_fairness/baf_fairness_delta.csv",
+    "sha256": "c02c8ce3532f1cc12c327dffc635c89b684f34da6d48a0e66fb91766290ff0df"
+  }
+}

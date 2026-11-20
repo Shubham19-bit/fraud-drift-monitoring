@@ -1,0 +1,26 @@
+cache_dir: null
+hidden_psi_max: 0.01
+model:
+  num_threads: 1
+  params_from: results/baf_baseline/baf_baseline_params.json
+n_bins: 10
+name: baf_drift_explain
+pseudocount: 0.5
+raw_dir: null
+reference_month: 5
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+smoke_mode: false
+test_months:
+- 6
+- 7
+top_features_plot: 8
+top_gain_k: 5
+variants:
+- Base
+- IV
+- V

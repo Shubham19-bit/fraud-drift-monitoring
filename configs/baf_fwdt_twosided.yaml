@@ -1,0 +1,55 @@
+name: baf_fwdt_twosided
+# Reduced-grid re-run of the Phase 5 harness (scripts/03_baf_monitoring.py can read this file) to
+# test the prediction of results/baf_fwdt_angle: a two-sided FWDT should see natural drift that the
+# one-sided FWDT ignores. Same models, seeds, reference and calibration pools as
+# configs/baf_monitoring.yaml, so fwdt_static and alert_rate must reproduce the Phase 5 numbers.
+seeds: [0, 1, 2, 3, 4]
+raw_dir: null
+cache_dir: null
+variants: [Base, IV, V]
+prevalence: [0.002, 0.005, 0.01, 0.03]
+window_sizes: [1000, 2000, 5000, 10000, 20000]
+windows_per_cell: 300
+min_windows: 100
+row_budget_per_scenario: 5000000
+
+model:
+  params_from: results/baf_baseline/baf_baseline_params.json
+  num_threads: 1
+
+reference_at: window
+reference_n: 100000
+calibration_split: 0.5
+threshold_share: 0.75
+false_alarm: 0.05
+power_target: 0.8
+
+detectors: [alert_rate, fwdt_static, fwdt_static_2s]
+detector_max_windows: {}
+heavy_scope: headline
+label_sources: [fresh, stale]
+recent_n: 20000
+n_bins: 10
+pseudocount: 0.5
+fwdt_bins: 20
+alert_fpr: 0.05
+max_samples: 1000
+
+scenario_source: calibration
+scenarios:
+  mimicry:
+    alpha: [0.5]
+    k: [5]
+  benign:
+    delta: [0.5]
+    k: 5
+    direction: to_fraud
+headline_scenario: mimicry_a0.5_k5
+
+smoke:
+  seeds: [0]
+  variants: [Base]
+  prevalence: [0.02]
+  window_sizes: [1000]
+  windows_per_cell: 12
+  reference_n: 20000

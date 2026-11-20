@@ -1,0 +1,25 @@
+alert_fpr: 0.05
+cache_dir: null
+gate_features:
+- customer_age
+- income
+- employment_status
+- housing_status
+- payment_type
+gate_retention:
+- 0.99
+model:
+  num_threads: 1
+  params_from: null
+name: baf_cascade
+raw_dir: null
+seeds:
+- 0
+smoke_mode: true
+timing:
+  rows: 100000
+  runs: 3
+  warmup: 1
+train_subsample: 0.05
+variants:
+- Base

@@ -1,0 +1,58 @@
+name: baf_cost_fairness
+seeds: [0, 1, 2, 3, 4]
+raw_dir: null            # null = data/raw
+cache_dir: null          # null = data/processed
+variants: [Base, II, III, V]
+
+# Policy simulation timeline (docs: fraudmon/policies.py). An initial model is trained on months
+# 0-2 and calibrated on month 3; months 4-7 are evaluated in order. Labels arrive `delay` months
+# late, so a retrain after month m uses only months <= m - delay. NOTE: this protocol evaluates
+# months 4-5 as well, which the main protocol uses for training/validation; it is a separate
+# simulation (see results/OPEN_QUESTIONS.md). Months 6-7 are never used to choose a threshold.
+protocol:
+  initial_train_months: [0, 1, 2]
+  calib_month: 3
+  eval_months: [4, 5, 6, 7]
+  delay: 1
+  holdout_frac: 0.3      # share of the newest labelled month kept to calibrate a retrained model
+
+model:
+  params_from: results/baf_baseline/baf_baseline_params.json   # LightGBM params per variant
+  num_threads: 1
+
+detectors: [psi_max, bbsd_ks, alert_rate, fwdt_static, fwdt_delayed, labelled]
+monitor:
+  n: 20000               # monitored window: random rows of the month
+  null_windows: 100      # null windows from the model's calibration data set each threshold
+  false_alarm: 0.05
+n_bins: 10
+pseudocount: 0.5
+fwdt_bins: 20
+alert_fpr: 0.05
+max_samples: 1000
+
+# Cost = sum_FN L_i + c_f * FP + c_q * max(0, alerts - K). All settings are swept; none is "the"
+# answer. L_i = proposed_credit_limit (loss_mode limit) or its mean over training frauds (constant).
+# c_f = cf_over_lbar * mean loss; K = capacity_frac * rows of the month; c_q = cq_over_cf * c_f
+# (the c_q ratio is an assumption: see OPEN_QUESTIONS.md).
+cost:
+  loss_modes: [limit, constant]
+  cf_over_lbar: [0.001, 0.01, 0.05]
+  capacity_frac: [0.005, 0.01, 0.02]
+  cq_over_cf: 5.0
+headline_cost: {loss: limit, cf: 0.01, K: 0.01}   # used by the single-setting figure only
+
+smoke:
+  seeds: [0]
+  variants: [Base]
+  protocol:
+    eval_months: [4, 5]
+  monitor:
+    n: 3000
+    null_windows: 20
+  detectors: [psi_max, alert_rate, fwdt_static]
+  max_samples: 400
+  cost:
+    loss_modes: [limit]
+    cf_over_lbar: [0.01]
+    capacity_frac: [0.01]

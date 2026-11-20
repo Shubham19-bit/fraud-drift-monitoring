@@ -1,0 +1,44 @@
+angle_scenarios:
+- natural
+- mimicry_a0.5_k5
+- benign_d0.5
+cache_dir: null
+calibration_split: 0.5
+false_alarm: 0.05
+fwdt_bins: 20
+model:
+  num_threads: 1
+  params_from: results/baf_baseline/baf_baseline_params.json
+name: baf_fwdt_angle
+power_target: 0.8
+prevalence:
+- 0.002
+- 0.005
+- 0.01
+- 0.03
+pseudocount: 0.5
+raw_dir: null
+reference_n: 100000
+scenario_source: calibration
+scenarios:
+  benign:
+    delta:
+    - 0.5
+    direction: to_fraud
+    k: 5
+  mimicry:
+    alpha:
+    - 0.5
+    k:
+    - 5
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+smoke_mode: false
+variants:
+- Base
+- IV
+- V

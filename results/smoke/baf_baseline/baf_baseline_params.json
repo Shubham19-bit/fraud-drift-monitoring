@@ -1,0 +1,58 @@
+{
+  "Base": {
+    "best_params": {
+      "num_leaves": 15,
+      "learning_rate": 0.1,
+      "n_estimators": 200,
+      "min_child_samples": 300,
+      "subsample": 0.85,
+      "colsample_bytree": 0.8,
+      "reg_lambda": 10.0,
+      "scale_pos_weight": 20.0
+    },
+    "trials": [
+      {
+        "trial": 0,
+        "value": 0.3898305084745763,
+        "params": {
+          "num_leaves": 127,
+          "learning_rate": 0.05,
+          "n_estimators": 200,
+          "min_child_samples": 50,
+          "subsample": 0.7,
+          "colsample_bytree": 0.6,
+          "reg_lambda": 0.0,
+          "scale_pos_weight": 1.0
+        }
+      },
+      {
+        "trial": 1,
+        "value": 0.5084745762711864,
+        "params": {
+          "num_leaves": 15,
+          "learning_rate": 0.1,
+          "n_estimators": 200,
+          "min_child_samples": 300,
+          "subsample": 0.85,
+          "colsample_bytree": 0.8,
+          "reg_lambda": 10.0,
+          "scale_pos_weight": 20.0
+        }
+      },
+      {
+        "trial": 2,
+        "value": 0.5084745762711864,
+        "params": {
+          "num_leaves": 63,
+          "learning_rate": 0.05,
+          "n_estimators": 200,
+          "min_child_samples": 300,
+          "subsample": 0.7,
+          "colsample_bytree": 1.0,
+          "reg_lambda": 10.0,
+          "scale_pos_weight": 1.0
+        }
+      }
+    ]
+  }
+}

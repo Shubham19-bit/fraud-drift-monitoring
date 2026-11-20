@@ -1,0 +1,71 @@
+name: ulb_monitoring
+dataset: ulb             # selects fraudmon.data.ulb instead of BAF in the monitoring experiment
+seeds: [0, 1, 2, 3, 4]
+raw_dir: null            # null = data/raw (creditcard.csv)
+cache_dir: null
+variants: [ULB]
+# PLAN.md Phase 9: the natural prevalence (about 0.17%) and two lower, subsampled levels.
+prevalence: [0.0005, 0.001, 0.0017]
+window_sizes: [2000, 10000, 50000]
+windows_per_cell: 200
+min_windows: 60
+row_budget_per_scenario: 3000000
+
+# LightGBM hyperparameters are not tuned for this dataset: no params file, so library defaults.
+model:
+  params_from: null
+  num_threads: 1
+
+# Time block 5 (six hours) is split into the detector reference and the calibration pool, as for BAF.
+reference_at: window
+reference_n: 20000       # the block-5 half is small (about 18k rows), so resample fewer rows
+calibration_split: 0.5
+threshold_share: 0.75
+false_alarm: 0.05
+power_target: 0.8
+
+detectors: [psi_max, ks_bonf, mmd, c2st, bbsd_ks, alert_rate, fwdt_static, fwdt_delayed, labelled]
+detector_max_windows:     # fewer than the BAF run (100 / 50): both were blind there and dominate run time
+  mmd: 40
+  c2st: 20
+heavy_scope: headline
+label_sources: [fresh, stale]
+recent_n: 10000
+n_bins: 10
+pseudocount: 0.5
+fwdt_bins: 20
+alert_fpr: 0.05
+max_samples: 1000
+
+scenario_source: calibration
+
+scenarios:
+  mimicry:
+    alpha: [0.5, 1.0]
+    k: [5]
+  benign:
+    delta: [0.5]
+    k: 5
+    direction: to_fraud
+headline_scenario: mimicry_a0.5_k5
+
+smoke:
+  seeds: [0]
+  prevalence: [0.005]
+  window_sizes: [1000]
+  windows_per_cell: 10
+  detectors: [psi_max, ks_bonf, bbsd_ks, alert_rate, fwdt_static, fwdt_delayed, labelled]
+  detector_max_windows:
+    mmd: 6
+  recent_n: 2000
+  reference_n: 5000
+  max_samples: 300
+  scenarios:
+    mimicry:
+      alpha: [0.5]
+      k: [3]
+    benign:
+      delta: [0.5]
+      k: 3
+      direction: to_fraud
+  headline_scenario: mimicry_a0.5_k3

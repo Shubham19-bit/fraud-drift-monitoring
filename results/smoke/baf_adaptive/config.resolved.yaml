@@ -1,0 +1,67 @@
+alert_fpr: 0.05
+attack:
+  band_design:
+    n: 2000
+    pi: 0.01
+  band_search:
+    bisection_steps: 4
+    null_windows: 20
+    probe_windows: 6
+    ref_n: 20000
+  candidate_features: 6
+  coverage:
+  - 1.0
+  k:
+  - 3
+  n_quantiles: 5
+  safety: 0.8
+cache_dir: null
+calibration_split: 0.5
+detector_max_windows: {}
+detectors:
+- psi_max
+- bbsd_ks
+- alert_rate
+- fwdt_static
+- labelled
+false_alarm: 0.05
+fwdt_bins: 20
+headline_scenario: mimicry_a1.0_k3
+heavy_scope: all
+label_sources:
+- fresh
+- stale
+max_samples: 1000
+model:
+  num_threads: 1
+  params_from: results/baf_baseline/baf_baseline_params.json
+n_bins: 10
+name: baf_adaptive
+power_target: 0.8
+prevalence:
+- 0.01
+pseudocount: 0.5
+raw_dir: null
+recent_n: 3000
+reference_at: window
+reference_n: 20000
+scenario_source: calibration
+scenarios:
+  benign:
+    delta: []
+    direction: to_fraud
+    k: 5
+  mimicry:
+    alpha:
+    - 1.0
+    k:
+    - 3
+seeds:
+- 0
+smoke_mode: true
+threshold_share: 0.75
+variants:
+- Base
+window_sizes:
+- 2000
+windows_per_cell: 10

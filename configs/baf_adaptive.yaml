@@ -1,0 +1,73 @@
+name: baf_adaptive
+seeds: [0, 1, 2, 3, 4]
+raw_dir: null            # null = data/raw
+cache_dir: null          # null = data/processed
+variants: [Base, IV, V]
+prevalence: [0.01]       # PLAN.md Phase 6: pi = 0.01
+window_sizes: [5000, 20000]
+windows_per_cell: 200
+
+# Same harness settings as configs/baf_monitoring.yaml (the adaptive scenarios are injected into
+# the month-5 calibration pool, in the same windows as the null).
+model:
+  params_from: results/baf_baseline/baf_baseline_params.json
+  num_threads: 1
+reference_at: window
+reference_n: 100000
+calibration_split: 0.5
+threshold_share: 0.75
+false_alarm: 0.05
+power_target: 0.8
+scenario_source: calibration
+
+detectors: [psi_max, ks_bonf, bbsd_ks, alert_rate, fwdt_static, fwdt_delayed, labelled]
+detector_max_windows: {}
+heavy_scope: all
+label_sources: [fresh, stale]
+recent_n: 20000
+n_bins: 10
+pseudocount: 0.5
+fwdt_bins: 20
+alert_fpr: 0.05
+max_samples: 1000
+
+# build_context also builds the plain (naive) mimicry scenario used as the comparison attacker.
+scenarios:
+  mimicry:
+    alpha: [1.0]
+    k: [3, 5, 10]
+  benign:
+    delta: []
+    k: 5
+    direction: to_fraud
+headline_scenario: mimicry_a1.0_k5
+
+attack:
+  k: [3, 5, 10]            # feature budget of every attacker (must match scenarios.mimicry.k)
+  coverage: [1.0, 0.5]     # attacker A: share of features the monitors cover (random subset)
+  safety: 0.8              # A keeps each monitored feature's PSI below safety x alarm threshold
+  band_design: {pi: 0.01, n: 20000}   # window the monitor uses, as known to the attacker
+  band_search: {ref_n: 100000, null_windows: 100, probe_windows: 20, bisection_steps: 8}
+  candidate_features: 15   # attacker B tries substitutions on the top-m features by importance
+  n_quantiles: 11          # attacker B: legitimate quantiles tried per numeric feature
+
+smoke:
+  seeds: [0]
+  variants: [Base]
+  window_sizes: [2000]
+  windows_per_cell: 10
+  detectors: [psi_max, bbsd_ks, alert_rate, fwdt_static, labelled]
+  recent_n: 3000
+  reference_n: 20000
+  scenarios:
+    mimicry:
+      alpha: [1.0]
+      k: [3]
+  headline_scenario: mimicry_a1.0_k3
+  attack:
+    k: [3]
+    coverage: [1.0]
+    band_design: {pi: 0.01, n: 2000}
+    band_search: {ref_n: 20000, null_windows: 20, probe_windows: 6, bisection_steps: 4}
+    candidate_features: 6
+    n_quantiles: 5

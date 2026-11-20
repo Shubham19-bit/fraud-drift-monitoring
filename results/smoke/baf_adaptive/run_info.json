@@ -1,0 +1,10 @@
+{
+  "name": "baf_adaptive",
+  "status": "complete",
+  "smoke_mode": true,
+  "seconds": 0.465,
+  "cells_recorded": 2,
+  "python": "3.13.3",
+  "numpy": "2.5.4",
+  "platform": "Windows-11-10.0.26200-SP0"
+}

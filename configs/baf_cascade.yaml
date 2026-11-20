@@ -1,0 +1,25 @@
+name: baf_cascade
+seeds: [0, 1, 2, 3, 4]
+raw_dir: null            # null = data/raw
+cache_dir: null          # null = data/processed
+variants: [Base]
+model:
+  params_from: results/baf_baseline/baf_baseline_params.json
+  num_threads: 1         # single thread: timings measure compute, not parallel speed-up
+
+# PLAN.md says "the 5 cheapest features". Per-feature acquisition cost is NOT given in the BAF
+# data, so this list is an ASSUMPTION (application-form fields that need no bureau, device or
+# velocity lookup). Change it if you know the real costs (see results/OPEN_QUESTIONS.md).
+gate_features: [customer_age, income, employment_status, housing_status, payment_type]
+gate_retention: [0.95, 0.99, 0.995]   # share of validation frauds the gate must keep
+alert_fpr: 0.05                       # cascade FPR operating point (thresholds set on validation)
+timing: {rows: 100000, warmup: 5, runs: 20}
+
+smoke:
+  seeds: [0]
+  model:
+    params_from: null
+    num_threads: 1
+  gate_retention: [0.99]
+  timing: {rows: 100000, warmup: 1, runs: 3}
+  train_subsample: 0.05

@@ -1,0 +1,55 @@
+cost:
+  baseline: fixed
+  extra_baseline: retrain_always
+  headline_setting:
+    K: 0.01
+    cf: 0.01
+    loss: limit
+  setting_keys:
+  - variant
+  - loss
+  - cf
+  - K
+fairness:
+  value_cols:
+  - abs_fpr_gap_diff
+  - fpr_ratio_diff
+  - recall_gap_diff
+headline:
+  adaptive_k: 5
+  adaptive_n: 20000
+  adaptive_pi: 0.01
+  n: 20000
+  pi: 0.03
+  scenario: mimicry_a0.5_k5
+inputs:
+  adaptive_power: results/baf_adaptive/baf_adaptive_power.csv
+  cost_records: results/baf_cost_fairness/baf_cost_fairness_records.csv
+  fairness_delta: results/baf_cost_fairness/baf_fairness_delta.csv
+  monitoring_power: results/baf_monitoring/baf_monitoring_power.csv
+monitoring_scenarios:
+- mimicry_a0.5_k5
+- benign_d0.5
+- natural
+n_boot: 10000
+name: baf_inference
+pairs:
+- - fwdt_static
+  - alert_rate
+- - fwdt_delayed:fresh
+  - alert_rate
+- - fwdt_static
+  - fwdt_delayed:fresh
+- - fwdt_static
+  - bbsd_ks
+- - alert_rate
+  - bbsd_ks
+power_target: 0.8
+seed: 0
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+smoke_mode: false

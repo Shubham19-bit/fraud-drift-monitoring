@@ -1,0 +1,61 @@
+alert_fpr: 0.05
+cache_dir: null
+calibration_split: 0.5
+detector_max_windows:
+  c2st: 50
+  mmd: 6
+detectors:
+- psi_max
+- ks_bonf
+- mmd
+- bbsd_ks
+- alert_rate
+- fwdt_static
+- fwdt_delayed
+- labelled
+false_alarm: 0.05
+fwdt_bins: 20
+headline_scenario: mimicry_a0.5_k3
+heavy_scope: headline
+label_sources:
+- fresh
+- stale
+max_samples: 400
+min_windows: 100
+model:
+  num_threads: 1
+  params_from: results/baf_baseline/baf_baseline_params.json
+n_bins: 10
+name: baf_monitoring
+power_target: 0.8
+prevalence:
+- 0.02
+- 0.05
+pseudocount: 0.5
+raw_dir: null
+recent_n: 3000
+reference_at: window
+reference_n: 20000
+row_budget_per_scenario: 5000000
+scenario_source: calibration
+scenarios:
+  benign:
+    delta:
+    - 0.5
+    direction: to_fraud
+    k: 3
+  mimicry:
+    alpha:
+    - 0.5
+    k:
+    - 3
+seeds:
+- 0
+smoke_mode: true
+threshold_share: 0.75
+variants:
+- Base
+window_sizes:
+- 1000
+- 4000
+windows_per_cell: 12

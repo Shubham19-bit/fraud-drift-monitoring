@@ -1,0 +1,42 @@
+name: baf_inference
+# Desk re-analysis of saved per-seed results; nothing is re-run and no model is fitted.
+# `seed` only drives the seed-level bootstrap. With five seeds the sign test cannot go below
+# p = 0.0625, so intervals are indicative; see src/fraudmon/inference.py.
+seed: 0
+n_boot: 10000
+power_target: 0.8
+
+inputs:
+  monitoring_power: results/baf_monitoring/baf_monitoring_power.csv
+  adaptive_power: results/baf_adaptive/baf_adaptive_power.csv
+  cost_records: results/baf_cost_fairness/baf_cost_fairness_records.csv
+  fairness_delta: results/baf_cost_fairness/baf_fairness_delta.csv
+
+# Detector pairs compared (a - b) with matched seeds. fwdt_delayed uses fresh labels; stale is
+# identical to fresh under mimicry (see results/SUMMARY.md) and is not repeated here.
+pairs:
+  - [fwdt_static, alert_rate]
+  - [fwdt_delayed:fresh, alert_rate]
+  - [fwdt_static, fwdt_delayed:fresh]
+  - [fwdt_static, bbsd_ks]
+  - [alert_rate, bbsd_ks]
+
+# Scenarios for the paired monitoring comparison. The first is the headline scenario of
+# configs/baf_monitoring.yaml; natural and benign show where FWDT loses.
+monitoring_scenarios: [mimicry_a0.5_k5, benign_d0.5, natural]
+headline:
+  scenario: mimicry_a0.5_k5
+  pi: 0.03
+  n: 20000
+  adaptive_pi: 0.01
+  adaptive_n: 20000
+  adaptive_k: 5
+
+cost:
+  baseline: fixed
+  extra_baseline: retrain_always
+  setting_keys: [variant, loss, cf, K]
+  headline_setting: {loss: limit, cf: 0.01, K: 0.01}
+
+fairness:
+  value_cols: [abs_fpr_gap_diff, fpr_ratio_diff, recall_gap_diff]

@@ -1,0 +1,13 @@
+cache_dir: null
+name: check_data
+raw_dir: null
+seeds:
+- 0
+smoke_mode: false
+variants:
+- Base
+- I
+- II
+- III
+- IV
+- V

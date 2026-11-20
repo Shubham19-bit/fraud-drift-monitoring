@@ -1,0 +1,10 @@
+{
+  "name": "baf_fwdt_twosided",
+  "status": "complete",
+  "smoke_mode": false,
+  "seconds": 679.825,
+  "cells_recorded": 63,
+  "python": "3.13.3",
+  "numpy": "2.2.6",
+  "platform": "Windows-11-10.0.26200-SP0"
+}

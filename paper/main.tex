@@ -1,0 +1,293 @@
+% Draft paper. Every number comes from results/ via \input of generated tables and macros
+% (run `python scripts/10_make_paper_tables.py` after any result changes). Do not type results by hand.
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{nosep}
+\usepackage{url}
+
+\graphicspath{{../results/figures/}}
+\input{../results/tables/macros.tex}
+
+
+% Tables keep one font size: they are only shrunk when wider than the column, never enlarged.
+\newcommand{\fitcol}[1]{\begingroup\setlength{\tabcolsep}{3pt}\adjustbox{max width=\columnwidth}{\input{#1}}\endgroup}
+\newcommand{\fitwide}[1]{\begingroup\setlength{\tabcolsep}{4pt}\adjustbox{max width=\textwidth}{\input{#1}}\endgroup}
+\setlength{\textfloatsep}{7pt plus 2pt minus 3pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 3pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+
+\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
+\newcommand{\feat}[1]{\mbox{\textit{#1}}}  % dataset column names, never hyphenated
+\newcommand{\FWDT}{FWDT}
+\DeclareMathOperator{\PSI}{PSI}
+
+\begin{document}
+
+\title{Monitoring Banking Fraud Models under Mimicry and Drift}
+
+\author{\IEEEauthorblockN{Author 1}
+\IEEEauthorblockA{Affiliation 1}
+\and
+\IEEEauthorblockN{Author 2}
+\IEEEauthorblockA{Affiliation 2}
+\and
+\IEEEauthorblockN{Author 3}
+\IEEEauthorblockA{Affiliation 3}
+\and
+\IEEEauthorblockN{Author 4}
+\IEEEauthorblockA{Affiliation 4}
+\and
+\IEEEauthorblockN{Author 5}
+\IEEEauthorblockA{Affiliation 5}}
+
+\maketitle
+
+\begin{abstract}
+Banks watch their fraud models with drift monitors on input features and on model scores. Fraud is rare, so a change confined to fraudulent applications moves the monitored distribution in proportion to the fraud prevalence $\pi$. For population-level, first-moment monitors (PSI, a one-feature KS test, an alert-rate test) we derive that the window needed for detection grows like $\pi^{-2}$; a synthetic generator reproduces this with pooled log-log slopes between \SlopeLo{} and \SlopeHi{}, but we do not test the law on real data. On the Bank Account Fraud (BAF) benchmark (overall fraud rate \DataFraudPct\%), mimicry of five features lowers recall at a fixed threshold by \HarmBase{} to \HarmV{}, yet PSI, KS, MMD, a classifier two-sample test and a black-box score test do not reach 80\% power at $\pi=0.03$ with up to 50{,}000 applications in any of three variants. Our weighted score test, the Fraud-Weighted Drift Test (FWDT), is the most sensitive label-free monitor here and is ahead of an alert-rate test in every seed at the headline setting, but five seeds cannot show significance; it is also nearly blind to natural drift in two variants and ignores a legitimate-population shift by design, so it complements population monitors. Naive mimicry evades input monitors; a white-box attacker with no stealth constraint does the most damage but is the easiest to detect. In one simulated setting, drift-triggered retraining changes operating cost by at most \CostMaxDevPct\%. All real-data results come from one benchmark.
+\end{abstract}
+
+\begin{IEEEkeywords}
+fraud detection, concept drift, population stability index, adversarial machine learning, model monitoring, banking
+\end{IEEEkeywords}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+
+Fraud-detection models in banks are monitored in production. The usual instruments are the population stability index (PSI) on input features, two-sample tests on features or on the model score, and alert-rate dashboards \cite{siddiqi2006scorecards,rabanser2019failing}. Monitoring is only useful if it alarms before the model's losses accumulate, and in fraud the cost of silence is not symmetric: a missed fraud is paid for in losses, whereas a false alarm costs analyst time. Three facts make this setting hard: fraud is rare (\DataFraudPct\% of applications in the data used here), so a population-level monitor sees it only as a small mixture component; labels arrive late \cite{dalpozzolo2014lessons}, so a monitor that reads outcomes answers slowly; and an attacker who knows what is monitored can adapt.
+
+The rarity of fraud has a specific consequence for monitoring. If fraudsters start to imitate legitimate customers on the features the model relies on, which we call \emph{mimicry}, the model loses recall while the legitimate population, which makes up almost the whole window, does not move at all. The pooled distribution then changes only in proportion to the fraud prevalence $\pi$, so a monitor of the pooled distribution is looking for a small signal in a large mixture. How large a window it needs, and which monitors are least blind, is not obvious from the standard tools, which were designed for population drift. Natural drift adds a second problem: a monitor that alarms on any change fires whether or not the model is hurt.
+
+This paper asks a narrow question: \emph{how large a window does a drift monitor need before it notices that fraudulent applications have started to look legitimate, and which monitors are least blind?} We answer it with a scaling argument, a weighted score test and an evaluation on a public banking benchmark. Our contributions are:
+\begin{itemize}
+\item \textbf{Scaling law, as theory plus synthetic evidence (Section~\ref{sec:theory}).} For a shift confined to fraud, the signal of population-level, first-moment label-free monitors scales as $\pi^2$, so their minimum detectable window is $n^*\propto \pi^{-2}$, while a monitor that reads delayed labels obeys $\pi^{-1}$. We derive this and confirm it on a synthetic generator, not on BAF, and make no claim about other label-free tests.
+\item \textbf{Weighted score test (Section~\ref{sec:method}).} FWDT weights score bins by the direction in which fraud moves when it mimics legitimate behaviour, and has a variant that uses delayed labels to absorb a legitimate-population shift. It is the most sensitive label-free monitor against mimicry in our experiments, but its lead over the alert-rate test is not statistically significant, and it is blind to a legitimate-population shift and nearly blind to natural drift in two variants, so we present it as a directional complement to population monitors.
+\item \textbf{Evaluation on BAF (Sections~\ref{sec:setup} and~\ref{sec:results}).} Detector power under mimicry, a legitimate-population shift and natural drift, with a description of which features move; monitor-aware and model-aware attackers; and a descriptive single-setting study of cost and fairness. Differences within seed variation are reported as ties.
+\end{itemize}
+The BAF findings are mostly negative: standard monitors miss mimicry, and FWDT is a qualified gain. On one benchmark, the practical reading is to run a population monitor and a directional score monitor together and to confirm alarms with delayed labels, because no single monitor we tested covers both mimicry and population drift. Section~\ref{sec:related} reviews related work, Sections~\ref{sec:theory} and~\ref{sec:method} give the theory and FWDT, Sections~\ref{sec:setup} and~\ref{sec:results} the experiments, and Section~\ref{sec:limits} the limitations.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Related Work}
+\label{sec:related}
+
+Gama et al.\ \cite{gama2014survey} survey concept drift adaptation, and Rabanser et al.\ \cite{rabanser2019failing} find that, among feature-wise, kernel and output-based tests, a two-sample test on the outputs of a pre-trained classifier works best; black-box shift detection builds on label-shift estimation \cite{lipton2018bbse}. PSI is the industry default for scorecards \cite{siddiqi2006scorecards} and has been criticised on statistical grounds \cite{dupisanie2020population,dupisanie2023critical}. In imbalanced streams, detectors favour the majority class and miss changes confined to a minority class \cite{korycki2021imbalanced}. The $\pi^{-2}$ rate we derive is the plug-in rate of a first-moment statistic under a fixed contaminated fraction; sparse-mixture theory \cite{donoho2004higher}, where the contaminated fraction shrinks with the sample size, may give a different exponent for a non-linear test, which we do not derive. We found no prior work giving a quantitative law for how the power of PSI, KS or alert-rate monitors depends on the prevalence of the class that moves, or evaluating it on banking fraud data (an informal search, so provisional).
+
+Fraud detection with delayed feedback and non-stationary data is studied in \cite{dalpozzolo2014lessons}; the BAF benchmark \cite{jesus2022turning} adds controlled bias and temporal shift.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Problem Setup and Theory}
+\label{sec:theory}
+
+Let $f_0$ and $f_1$ be the distributions of a monitored quantity (a feature or the model score) for legitimate and fraudulent applications, and $\pi$ the fraud prevalence. The reference mixture is $p=(1-\pi)f_0+\pi f_1$. The fraud-only shift replaces $f_1$ by $f_1'$ and leaves $f_0$ and $\pi$ unchanged, for example when fraudsters imitate legitimate customers on some features. This section concerns population-level, first-moment label-free monitors: statistics of the pooled window that respond to the shift through its first-order effect on the bin proportions. Discretising into $B$ bins with reference proportions $p_b$, the window proportions change by
+\begin{equation}
+\Delta_b=\pi\,(f'_{1,b}-f_{1,b}),
+\end{equation}
+which is proportional to $\pi$ in every bin.
+
+For window proportions $q_b=p_b+\Delta_b$, $\PSI=\sum_b (q_b-p_b)\ln(q_b/p_b)\approx\sum_b\Delta_b^2/p_b$ when $|\Delta_b|\ll p_b$. The signal part, with $\Delta_b=\pi\eta_b$ and $\eta_b=f'_{1,b}-f_{1,b}$, is
+\begin{equation}
+\PSI_{\text{signal}}\approx\pi^2 D,\qquad D=\sum_b\frac{(f'_{1,b}-f_{1,b})^2}{p_b}.
+\end{equation}
+Under no drift, a window of size $n$ gives $n\sum_b(q_b-p_b)^2/p_b\approx\chi^2_{B-1}$. Under the shift, $n\cdot\PSI$ is approximately non-central $\chi^2_{B-1}(\lambda)$ with $\lambda=n\pi^2D$. Power $1-\beta$ at level $\alpha$ is reached once $\lambda\gtrsim\lambda_{B-1}$ (the non-centrality at which the central critical value is exceeded with probability $1-\beta$), hence
+\begin{equation}
+n^*_{\text{PSI}}\approx\frac{\lambda_{B-1}}{\pi^2 D}.
+\label{eq:nstar}
+\end{equation}
+For $B=10$, $\alpha=0.05$ and power $0.8$, the constant is $\lambda_9=\LambdaPsi$; a one-degree-of-freedom test needs only $\lambda_1=\LambdaOne$. Equation~\eqref{eq:nstar} predicts a log-log slope of $-2$ in $\pi$. It is derived for the deciles of one feature, whereas the experiments also use the maximum of PSI over features (a different null and constant), for which we rely on the empirical slope; the expansion also needs $|\pi\eta_b|\ll p_b$, which can fail in tail bins at the largest prevalences, so Eq.~\eqref{eq:nstar} guides the exponent and is not an exact constant.
+
+The \emph{alert-rate} monitor counts scores above a threshold $\tau$ with legitimate false-positive rate $\varphi$ and fraud recall $r$. The window alert rate is $a=(1-\pi)\varphi+\pi r$; mimicry changes the recall by $\Delta r$, so the signal is $\pi\Delta r$ against binomial noise $a(1-a)/n$, and
+\begin{equation}
+n^*_{\text{alert}}\approx\frac{(z_{1-\alpha/2}+z_{1-\beta})^2\,a(1-a)}{(\pi\Delta r)^2}\propto\pi^{-2}.
+\end{equation}
+The ratio $n^*_{\text{alert}}/n^*_{\text{PSI}}$ does not depend on $\pi$, so population-level, first-moment label-free monitors share the exponent and differ only in the constant. In contrast, a monitor that reads delayed outcomes sees the $n\pi$ observed frauds, whose recall estimate has variance $r(1-r)/(n\pi)$, which gives $n^*\propto\pi^{-1}$: labels buy one power of $\pi$ at the price of the label delay.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Method: Fraud-Weighted Drift Test}
+\label{sec:method}
+
+Because population-level label-free monitors differ only in the constant (Section~\ref{sec:theory}), a monitor can gain by aiming at the direction in which fraud moves; this is the idea behind FWDT. Consider statistics of the form $T=\sum_b w_b(q_b-p_b)$ on $K$ quantile bins of the model score. Under no drift, $\mathbb{E}[T]=0$ and $\mathrm{Var}(T)=\sigma_w^2/n$ with $\sigma_w^2=\sum_b w_b^2p_b-(\sum_b w_bp_b)^2$. Under the fraud-only shift, $\mathbb{E}[T]=\pi\sum_b w_b\eta_b$. By Cauchy-Schwarz in the $p$-covariance inner product, the weights maximising the signal-to-noise ratio are $w_b\propto\eta_b/p_b$, with $\mathrm{SNR}^2(w)=n\pi^2D$. Knowing the direction, an oracle would need $n=\lambda_1/(\pi^2D)$ samples, about half as many as PSI, because it spends one degree of freedom instead of $B-1$; weights at angle $\theta$ from the true direction have efficiency $\cos^2\theta$.
+
+The true direction is unknown, but mimicry moves fraud toward legitimate behaviour. If $f_1'=(1-t)f_1+tf_0$, then $\eta_b=t(f_{0,b}-f_{1,b})$ exactly. We use this optimal direction with its sign reversed,
+\begin{equation}
+w_b\propto\frac{f_{1,b}-f_{0,b}}{p_b},\qquad\sum_b w_b^2p_b=1,
+\label{eq:weights}
+\end{equation}
+computable from a labelled reference (smoothed bin proportions of legitimate and fraud rows, with $K$ quantile bins of the reference scores). This is FWDT-static: it needs labels to fit the reference but none at detection time. The alert-rate test is another member of this family ($w_b$ an indicator of one score region), and FWDT does not dominate it (Section~\ref{sec:results}). The statistic is $z=T/\sqrt{\sigma_w^2/n}$, and since $\sum_b w_bp_b=\sum_b(f_{1,b}-f_{0,b})=0$ the normalisation in Eq.~\eqref{eq:weights} gives $\sigma_w^2=1$ and $z=\sqrt{n}\,T$. Because of the sign reversal in Eq.~\eqref{eq:weights}, mimicry lowers $z$, so we alarm on $-z$, with the threshold set on null windows. The weights are tied to the fraud-to-legitimate direction and the alarm is one-sided, so a shift orthogonal to the weights is seen with an efficiency $\cos^2\theta$ near zero, and a shift of the opposite sign does not raise the alarm however large $\cos^2\theta$ is.
+
+FWDT-delayed replaces $f_0$ and $\pi$ by estimates $\hat f_0,\hat\pi$ from an earlier window whose labels have arrived, so that a legitimate-population shift, if shared by that window, is absorbed. Writing $\tilde p=(1-\hat\pi)\hat f_0+\hat\pi f_1$ and $T=\sum_b w_b(q_b-\tilde p_b)$, treating $w$ as fixed (the implementation recomputes it),
+\begin{multline}
+\mathrm{Var}(T)\approx\frac1n\sigma_w^2(\tilde p)+\frac{(1-\hat\pi)^2}{m_0}\sigma_w^2(\hat f_0)+\frac{\hat\pi^2}{n_1}\sigma_w^2(f_1)\\
++\Big(\sum_b w_b(f_{1,b}-f_{0,b})\Big)^2\frac{\hat\pi(1-\hat\pi)}{m},
+\label{eq:vardelayed}
+\end{multline}
+where $\sigma_w^2(g)=\sum_b w_b^2g_b-(\sum_b w_bg_b)^2$, $m_0$ is the number of legitimate rows and $m$ the number of rows in the labelled window, and $n_1$ the number of reference frauds. If the labelled window predates the monitored window by a period over which legitimate customers keep drifting, $\hat f_0$ is stale and FWDT-delayed alarms on that drift too; the label delay trades power against false alarms. The labelled window enters only through $\hat f_0$ and $\hat\pi$, so windows with the same legitimate rows give identical results (fresh and stale labels coincide under mimicry).
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Experimental Setup}
+\label{sec:setup}
+
+The data are Bank Account Fraud \cite{jesus2022turning}: six variants of \DataRows{} account-opening applications over eight months, with an overall fraud rate of \DataFraudPct\%. Months 0 to 4 are training, month 5 is validation and months 6 and 7 are test; thresholds, calibration and hyper-parameter tuning use months 0 to 5 only. In the Base variant the validation month has a fraud rate of \ValPrevPct\%, and test months 6 and 7 have \TestPrevSixPct\% and \TestPrevSevenPct\%. Monitoring uses Base and the two variants with a built-in shift (IV, V); the cost study adds II and III.
+
+We use LightGBM \cite{ke2017lightgbm} with hyper-parameters tuned once per variant, and logistic regression as a reference; the alert threshold is the 5\% false-positive-rate point on month 5 (Table~\ref{tab:baseline}). Because this threshold and every detector's threshold are set on month 5 and the test months have a higher fraud rate, realised test false-positive rates (\TestFprLo{} to \TestFprHi{}\% for LightGBM) and detector false-alarm rates on held-out null windows (\FaHoldoutLo{} to \FaHoldoutHi{}\% on average) exceed the 5\% targets. FPR ratios for Variants II to V are lower than in the benchmark paper's figure (read off a plot) for a cause we have not located, so the fairness results describe our pipeline.
+
+\begin{table}[!t]
+\caption{Test performance on BAF (months 6 and 7), thresholds from month 5; mean (SD) over five seeds. Recall is at 5\% FPR; the FPR ratio is FPR(age $<50$) over FPR(age $\geq50$) for LightGBM; logistic regression has no seed SD.}
+\label{tab:baseline}
+\centering
+\footnotesize
+\fitcol{../results/tables/tab_baseline_compact.tex}
+\end{table}
+
+Each window of $n\in\{$1k, 2k, 5k, 10k, 20k, 50k$\}$ applications is drawn at prevalence $\pi\in\{0.002,0.005,0.01,0.03\}$ by drawing the fraud count from a Binomial$(n,\pi)$ distribution and sampling rows with replacement from separate fraud and legitimate pools. Month 5 holds \ValFraudLo{} to \ValFraudHi{} frauds depending on the variant, about half of them in the calibration pool, so windows at large $n\pi$ resample the same few hundred frauds and are correlated within a seed, which the seed spread does not capture. Each detector's alarm threshold is the 95th percentile of its statistic on null windows from the calibration pool (nominal false-alarm rate 5\%), and power is the share of windows above it. The smallest $n$ with power $\geq0.8$, $n^*$, is log-interpolated between grid points and right-censored when power stays below 0.8 on the whole grid ($n^*>50{,}000$); because the grid has six points and the curves are not log-linear, we give the grid sizes either side of the crossing and treat the interpolated digits as unresolved.
+
+We run three scenarios. Mimicry: for the $k$ most important features, each fraud row moves a fraction $t$ of the way toward the legitimate distribution (quantile mapping for numeric features, resampling for categorical ones); the headline setting is $t=0.5$, $k=5$. Legitimate-population shift: legitimate rows move toward fraud-like values by $\delta$, which raises the false-positive rate (Section~\ref{sec:shift}). Natural drift: windows from the untouched test months. Mimicry and the legitimate-population shift are injected into the same month-5 windows as the null, so a scenario window differs from its null window only by the injected change.
+
+The detectors are PSI (maximum over features, deciles), KS (Bonferroni), MMD \cite{gretton2012kernel}, C2ST \cite{lopezpaz2017revisiting}, BBSD (KS test on the score) \cite{rabanser2019failing}, an alert-rate test at a fixed 5\% FPR threshold, FWDT-static and FWDT-delayed (with fresh or stale labels), and a \emph{labelled} monitor that reads delayed outcomes and serves as an upper reference rather than a competitor. MMD and C2ST are computed on only the first 100 and the first 50 windows of each cell, respectively, so their 95\% Monte-Carlo half-width at power 0.5 is \McHalfHundred{} and \McHalfFifty{}, against \McHalfThreeHundred{} for 300 windows. Every cell uses five seeds; we report mean (SD over seeds) and compare detectors on matched seeds (mean difference and number of positive seeds). With five seeds the smallest exact two-sided sign-test $p$-value is \PairSignP{}, so no comparison can be significant by that test.
+
+For the attacker study (Section~\ref{sec:adaptive}) we evaluate naive mimicry at full strength ($t=1$); a monitor-aware attacker that knows the monitored features, window size and prevalence and keeps each monitored feature's PSI below $0.8\times$ the alarm threshold (monitors cover 100\% or 50\% of features); and a model-aware white-box attacker that greedily substitutes legitimate-quantile values on the 15 most important features, at most $k$ per row, to lower the model score.
+
+In the cost study, cost~$=\sum_{i\in\mathrm{FN}}L_i+c_f\cdot\mathrm{FP}+c_q\max(0,\text{alerts}-C)$ with $L_i$ the proposed credit limit, $c_f/\bar L\in\{0.001,0.01,0.05\}$, capacity $C\in\{0.5,1,2\}\%$ of the month and $c_q=5c_f$ (an assumption). Policies are a fixed threshold, a cost-optimal threshold, retraining every month, and retraining after an alarm of each detector, simulated month by month with a one-month label delay (initial model on months 0 to 2, evaluation on months 4 to 7). Fairness compares customers aged $<50$ and $\geq50$.
+
+For reproducibility, BAF is public \cite{jesus2022turning}. All runs use seeds 0 to 4, hyper-parameters tuned once per variant on months 0 to 5, and YAML configurations copied next to each run's results. The number of FWDT score bins ($K=20$) was not varied. Code and results will be released at \todo{repository URL}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Results}
+\label{sec:results}
+
+\subsection{Scaling on a synthetic generator}
+
+On a Gaussian generator with a fraud-only shift, the pooled slopes of $n^*$ against $\pi$ are \SlopePsiX{} (PSI on one feature), \SlopePsiMax{} (PSI, maximum over features), \SlopeBbsd{} (BBSD), \SlopeAlert{} (alert rate) and \SlopeFwdt{} (FWDT-static) (Table~\ref{tab:slopes}, Fig.~\ref{fig:scaling}). The exponents cluster around $-2$ with two systematic deviations, a shallower alert-rate slope (\SlopeAlertZ{} standard errors from $-2$, SE \SlopeAlertSE{}) and steeper PSI slopes, most plausibly finite-sample and censoring effects that we did not test; only FWDT-static matches cleanly. The empirical PSI $n^*$ is within a factor of \RatioLo{} to \RatioHi{} of Eq.~\eqref{eq:nstar} where both exist. PSI and KS slopes rest on three or four points, since they reach 80\% power only at $\pi\geq0.02$, and the generator favours linear scores and is not evidence about BAF.
+
+\begin{table}[!t]
+\caption{Log-log slope of $n^*$ against $\pi$ on the Gaussian generator (uncensored $\pi$ levels only). The pooled slope is the primary estimate; the per-seed mean is a stability check.}
+\label{tab:slopes}
+\centering
+\footnotesize
+\fitcol{../results/tables/tab_gaussian_slopes.tex}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_scaling_gaussian.pdf}
+\caption{Minimum detectable window size $n^*$ against fraud prevalence $\pi$ on the Gaussian generator for six detectors; the dashed line is the PSI theory of Eq.~\eqref{eq:nstar}. Hollow triangles are right-censored points at the largest window evaluated.}
+\label{fig:scaling}
+\end{figure}
+
+\subsection{Detector power on BAF under fraud mimicry}
+
+Under headline mimicry, recall at the fixed threshold falls by \HarmBase{} in Base, \HarmIV{} in IV and \HarmV{} in V (absolute). Table~\ref{tab:nstar} shows that all of PSI, KS, MMD, C2ST and BBSD are right-censored in all three variants at $\pi=0.03$: none reaches 80\% power with up to 50,000 applications. Alert rate, FWDT-static and FWDT-delayed do reach it, and the labelled monitor needs several-fold fewer applications than any label-free one, as the $\pi^{-1}$ versus $\pi^{-2}$ argument predicts.
+
+\begin{table}[!t]
+\caption{Smallest window $n^*$ with 80\% power at $\pi=0.03$, headline mimicry, log-interpolated, with the grid sizes either side of the crossing in parentheses. ``$>$50,000'': right-censored; ``$\leq$1,000'': reached at the smallest window. FWDT-delayed with stale labels gives the same values.}
+\label{tab:nstar}
+\centering
+\footnotesize
+\fitcol{../results/tables/tab_nstar_headline.tex}
+\end{table}
+
+FWDT-static is the most sensitive label-free detector at $\pi=0.03$, with a smaller $n^*$ than the alert rate in every variant (Tables~\ref{tab:nstar} and~\ref{tab:power}). On matched seeds its power at $n=20{,}000$ is above the alert rate in \PairPos{} of \PairTot{} variant-seed pairs, by \PairDiffBase{}, \PairDiffIV{} and \PairDiffV{} on average in Base, IV and V (paired-$t$ $p$ from \PairTpLo{} to \PairTpHi{}, \PairHolmMin{} after a Holm adjustment over all cells): a consistent direction, not a demonstrated difference. FWDT-delayed cannot be distinguished from the alert rate (mean differences \DelAlertLo{} to \DelAlertHi{}, mixed signs) and is below FWDT-static in \StaticDelPos{} of \StaticDelTot{} pairs, by \StaticDelLo{} to \StaticDelHi{}, so the correction for a changing legitimate distribution costs power. Fresh and stale labels agree in \FreshStaleSameMimicPct\% of mimicry rows but only \FreshStaleSameOtherPct\% of other rows, as expected when only fraud rows change. At $\pi=0.01$ and $n=20{,}000$ the five input and score-distribution detectors stay at or below \PowOneInputMax{}, close to the 5\% false-alarm level, while FWDT-static reaches \PowOneFwdtLo{} to \PowOneFwdtHi{} (Fig.~\ref{fig:power}).
+
+\begin{table*}[!t]
+\caption{Detection power at $n=20{,}000$ under headline mimicry ($t=0.5$, $k=5$): mean (SD over five seeds), 5\% nominal false-alarm rate.}
+\label{tab:power}
+\centering
+\footnotesize
+\fitwide{../results/tables/tab_power_headline.tex}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_power_vs_window.pdf}
+\caption{Detection power against window size $n$ at $\pi=0.01$ under headline mimicry, for Base, IV and V (left to right). The dashed top curve is the labelled monitor, which reads outcomes.}
+\label{fig:power}
+\end{figure*}
+
+\subsection{Population shift, natural drift and what drifts}
+\label{sec:shift}
+\label{sec:drift}
+
+Table~\ref{tab:shift} compares a legitimate-population shift with natural drift. Under this shift, PSI, KS, MMD, C2ST, BBSD and the alert-rate monitor alarm in essentially every window, whereas FWDT-static and FWDT-delayed stay near or below the nominal level. Recall is unchanged, but the false-positive rate rises from 5\% to \BenignFprBase{}\% in Base, \BenignFprIV{}\% in IV and \BenignFprV{}\% in V; FWDT thus ignores a change that materially affects alert volume, by design, since it targets the fraud direction; this is why we describe it as a complement to a population monitor.
+
+Under natural drift in months 6 and 7 the picture reverses. PSI, KS, MMD and C2ST alarm in every window, but FWDT-static does not alarm at all in Base or IV at any $\pi$ or $n$ (maximum mean power \NatFwdtMax{}), although the model's recall changes in IV and V. The angle $\theta$ of Section~\ref{sec:method} explains this. We computed the expected shift of the 20 score-bin proportions between the calibration pool and months 6 and 7 and its alarm cosine with the fitted weights (Fig.~\ref{fig:angle}; nothing is tuned on the test months); the same signal predicts the observed headline-mimicry $n^*$ at $\pi=0.03$ (\AngleMimicPredBase{}, \AngleMimicPredIV{} and \AngleMimicPredV{} against \AngleMimicObsBase{}, \AngleMimicObsIV{} and \AngleMimicObsV{}). For natural drift in Base and IV the alarm cosine is \AngleNatCosLo{} to \AngleNatCosHi{} at every prevalence: the shift is not orthogonal to the weights but has the opposite sign. It lies almost entirely in the legitimate rows, which move toward fraud-like scores as in the legitimate-population shift above, and is well above the no-drift floor, so the one-sided alarm ignores a real shift. In Variant V the fraud-row part has the right sign but the legitimate-row part outweighs it at low prevalence (cosine \AngleVCosLow{} at $\pi=0.002$, \AngleVCosHigh{} at $\pi=0.03$), where the predicted $n^*$ of \AngleVPredN{} agrees with the observed power of \NatFwdtVHighTwentyK{} at $n=20{,}000$ and \NatFwdtVHighFiftyK{} at $50{,}000$ (at most \NatFwdtVLowPiMax{} for $\pi\leq0.01$). For a two-sided FWDT the calculation predicts $n^*$ of \AngleTwoSidedLo{} to \AngleTwoSidedHi{} in Base and IV at $\pi\leq0.01$, and the same harness gives power of \TwoSidedNatTwoKLo{} to \TwoSidedNatTwoKHi{} at $n=2{,}000$ and \TwoSidedNatFiveKLo{} to \TwoSidedNatFiveKHi{} at $n=5{,}000$ (\TwoSidedNatVTwentyK{} in V at $n=20{,}000$). The price is selectivity and mimicry power: it alarms on the legitimate-population shift (power \TwoSidedBenignMin{}) and its mimicry power at $\pi=0.03$, $n=20{,}000$ falls to \TwoSidedMimicBase{}, \TwoSidedMimicIV{} and \TwoSidedMimicV{} (one-sided: \PowFwdtBase{}, \PowFwdtIV{}, \PowFwdtV{}), so we keep the one-sided test as FWDT.
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\columnwidth]{fig_fwdt_angle.pdf}
+\caption{Alarm cosine between FWDT's weights and the expected shift of the score-bin proportions against fraud prevalence, for natural drift (solid) and headline mimicry (dashed). Positive values raise the one-sided alarm; whiskers are the SD over five seeds.}
+\label{fig:angle}
+\end{figure}
+
+\begin{table}[!tb]
+\caption{Alarm rate at $\pi=0.01$, $n=5{,}000$ under a legitimate-population shift ($\delta=0.5$) and natural drift (months 6 and 7), mean over five seeds.}
+\label{tab:shift}
+\centering
+\footnotesize
+\fitcol{../results/tables/tab_shift_alarm.tex}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_drift_example.pdf}
+\caption{Share of rows in each value band (deciles of the reference month; 1 is the lowest band) in month 5 and in months 6 and 7. Left: Base, \feat{velocity\_4w}, all rows. Middle: Variant V, \feat{x2}, all rows. Right: Variant V, \feat{x2}, fraud rows only.}
+\label{fig:drift}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.75\textwidth]{fig_adaptive_detection.pdf}
+\caption{The data of Table~\ref{tab:advpower} as bars, for Base, IV and V (left to right), with the 50\%-coverage monitor-aware attacker added. Whiskers are the SD over five seeds; the dashed line is the 5\% false-alarm level.}
+\label{fig:adaptive}
+\end{figure*}
+
+We also describe which features move between month 5 and months 6 and 7 (PSI against month 5) and for which rows, not why; Fig.~\ref{fig:drift} shows two examples. The one real-data fraud-only shift, in Variant V, comes from benchmark-built columns and may be an artifact, not organic drift.
+
+In Base the three velocity features move most (PSI \DriftVelFourW{}, \DriftVelTwentyFourH{} and \DriftVelSixH{} for \feat{velocity\_4w}, \feat{velocity\_24h} and \feat{velocity\_6h}), and as much among legitimate rows alone (\DriftVelFourWLegit{}, \DriftVelTwentyFourHLegit{}, \DriftVelSixHLegit{}), so this is a change in the customer population rather than in fraud; none is among the model's five most important features, consistent with Table~\ref{tab:shift}, including in Base, where recall did not fall.
+
+In Variant V the columns \feat{x1} and \feat{x2}, which the benchmark appends to induce a separability bias, look unchanged over all rows (PSI \DriftXOneAll{} and \DriftXTwoAll{}) but move strongly among fraud rows (\DriftXOneFraud{} and \DriftXTwoFraud{}). The mean score of fraud rows falls from \DriftVFraudRef{} to \DriftVFraudTest{} (months 6 and 7) while that of legitimate rows moves from \DriftVLegitRef{} to \DriftVLegitTest{}, and recall at the month-5 threshold falls from \DriftVRecallRef{} to \DriftVRecallTest{}. This is the fraud-only shift of Section~\ref{sec:theory} on real data, which a monitor over every application does not see (qualitatively: the all-rows PSI is below the fraud-only sampling floor of about \DriftFraudFloor{}). The monitors in Table~\ref{tab:shift} do alarm here, but because of unrelated population-wide changes: the right warning with the wrong diagnosis. Legitimate rows also move slightly (their false-positive rate rises from 5\% to \DriftVFprTest{}\%) and, at about 99\% of a window, can mask a fraud-only shift in a statistic that assumes an unchanged legitimate distribution, as the angle analysis above shows for FWDT-static at $\pi\leq0.01$.
+
+\subsection{Adaptive attackers and operating cost}
+\label{sec:adaptive}
+
+Table~\ref{tab:advpower} and Fig.~\ref{fig:adaptive} show detection power at $n=20{,}000$, $\pi=0.01$, $k=5$.
+
+\begin{table}[!t]
+\caption{Detection power at $\pi=0.01$, $n=20{,}000$, $k=5$ for Base / IV / V. Monitor-aware: monitors cover all features; the 50\%-coverage results differ by at most \AdaptMaxGap{}.}
+\label{tab:advpower}
+\centering
+\footnotesize
+\fitcol{../results/tables/tab_adaptive_power.tex}
+\end{table}
+
+The monitor-aware attacker is indistinguishable from naive mimicry: evasion, recall drop and detector power (within \AdaptMaxGap{}) match at either monitor coverage, because PSI and KS were already close to blind to the naive attacker. Input monitors can be evaded, but not because the attacker adapts. BBSD is as blind as PSI to the naive and monitor-aware attackers (power at most \AdaptBbsdNaiveHi{}). Only the alert-rate monitor and FWDT detect them, and even at $n=20{,}000$ only partly.
+
+The model-aware attacker is the most harmful and the most detectable. It evades \ModelEvLo{} to \ModelEvHi{} of the frauds the unattacked model catches, with recall drops of \ModelDropLo{} to \ModelDropHi{}, but BBSD, alert rate and FWDT reach power of at least \AdaptBbsdModelLo{}, because pushing fraud scores below the threshold moves the score distribution; PSI stays at most \AdaptPsiModelHi{}. So the expectation that score-based monitors cannot be evaded without paying a visible price holds only for this attacker, which makes no attempt to hide. Whether a score attacker that keeps the FWDT or alert-rate statistic below its threshold can still lower recall is open: our attacker has no stealth constraint, and none was tested.
+
+For drift-triggered retraining, everything below is descriptive for one setting (one rolling protocol, an assumed backlog price, the credit limit as loss proxy, $c_f/\bar L=0.01$, $C=1\%$). Every policy costs within \CostMaxDevPct\% of the fixed threshold, the best retraining policy saves \CostBestGainLoPct{} to \CostBestGainHiPct{}\%, and in variants III and V most retraining policies cost more than not retraining. PSI and BBSD alarms fire in most months, so those policies equal retraining every month; FWDT-delayed retrains least often and is the only alarm-triggered policy cheaper than the fixed threshold in III and V (\CostFwdtDelayedIII{} and \CostFwdtDelayedV{}). The seed interval of the cost ratio excludes 1 in \CostSeedExcl{} of \CostSeedRows{} rows, so the small differences are consistent across seeds, but one protocol says nothing about others, and the cost-optimal threshold is cheapest in most of the \CostSettings{} settings, so no policy wins everywhere. Under the fixed policy (months 4 to 7) the FPR ratio, age $<50$ over $\geq50$, is \FixedRatioLo{} to \FixedRatioHi{} across variants, unlike Table~\ref{tab:baseline} (main protocol, months 6 and 7). Retraining after an alarm widened the absolute FPR gap in every variant for every retraining policy, by \FairGapMin{} to \FairGapMax{}, least for FWDT-delayed, while cost-optimal thresholding narrowed it; with one age threshold and one metric, this is an observation, not a general conclusion about disparity.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Limitations}
+\label{sec:limits}
+
+The results come from one benchmark, so the detector ordering may not transfer, and the scaling law could not be tested on it: at most one prevalence level per input detector has a finite $n^*$, so no BAF slope can be fitted. Statistical resolution is limited, because five seeds limit every comparison, windows within a seed share a finite fraud pool, the angle analysis assumes a N(0,~1) null, the two-sided check used a reduced grid and the number of score bins was not varied. The attack and shift scenarios are controlled stress tests with design choices of their own, and a stealth-constrained score attacker is out of scope. Finally, the cost and fairness results rest on an assumed backlog price $c_q=5c_f$, on a rolling protocol that evaluates months 4 and 5 (training and validation months in the main protocol), on the credit limit as a possibly poor loss proxy and on a single age split, and the FPR ratios of variants II to V remain unreconciled with the benchmark's.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}
+\label{sec:conclusion}
+
+Because fraud is a small mixture component, population-level, first-moment label-free monitors need windows that grow like $\pi^{-2}$ to see a fraud-only change; we derived this and confirmed it on a synthetic generator, not on BAF, and it does not bound other label-free tests. On BAF, input-distribution monitors missed fraud mimicry that cost the model substantial recall, yet alarmed on population-wide changes in the natural test months whether or not the model was hurt. FWDT was the most sensitive label-free option under mimicry, with a lead over the alert rate that is consistent in sign but not significant; it is blind to a legitimate-population shift and nearly blind to natural drift in two variants, so it complements a population monitor. On one benchmark, we suggest running a population monitor and a directional score monitor together and confirming alarms with delayed labels. Retraining changed cost by at most \CostMaxDevPct\% and widened an age-group FPR gap in one setting.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

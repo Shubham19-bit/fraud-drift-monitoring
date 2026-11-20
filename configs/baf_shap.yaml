@@ -1,0 +1,19 @@
+name: baf_shap
+seeds: [0, 1, 2, 3, 4]
+raw_dir: null            # null = data/raw
+cache_dir: null          # null = data/processed
+variants: [Base]         # add II, III, V to compare variants
+model:
+  params_from: results/baf_baseline/baf_baseline_params.json
+  num_threads: 1
+n_boot: 10               # bootstrap retrains per (variant, seed): rows resampled with replacement
+n_explain: 2000          # fixed sample of test rows explained (the same rows for every retrain)
+top_k: 10                # features compared across retrains
+row_top_k: 5             # features compared per row under input perturbation
+perturb_deltas: [-0.01, 0.01]   # numeric inputs move +/- 1% in quantile rank
+
+smoke:
+  seeds: [0]
+  n_boot: 3
+  n_explain: 300
+  train_subsample: 0.03  # smoke only: fraction of training rows used per retrain

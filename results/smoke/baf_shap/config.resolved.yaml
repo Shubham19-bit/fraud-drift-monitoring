@@ -1,0 +1,19 @@
+cache_dir: null
+model:
+  num_threads: 1
+  params_from: results/baf_baseline/baf_baseline_params.json
+n_boot: 3
+n_explain: 300
+name: baf_shap
+perturb_deltas:
+- -0.01
+- 0.01
+raw_dir: null
+row_top_k: 5
+seeds:
+- 0
+smoke_mode: true
+top_k: 10
+train_subsample: 0.03
+variants:
+- Base

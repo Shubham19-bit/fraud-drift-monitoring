@@ -1,0 +1,20 @@
+numpy
+pandas
+pyarrow
+scipy
+scikit-learn
+lightgbm
+shap
+matplotlib
+pyyaml
+tqdm
+pytest
+ruff
+kagglehub
+# notebook execution (experiments are run from Jupyter)
+jupyter
+ipykernel
+nbformat
+# Optional: nannyml (CBPE baseline).
+# alibi-detect is intentionally omitted: MMD is implemented in numpy (RBF kernel,
+# median heuristic) for transparency and to avoid Windows install problems.

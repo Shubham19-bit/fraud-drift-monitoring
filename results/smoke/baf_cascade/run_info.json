@@ -1,0 +1,10 @@
+{
+  "name": "baf_cascade",
+  "status": "complete",
+  "smoke_mode": true,
+  "seconds": 66.47,
+  "cells_recorded": 1,
+  "python": "3.13.3",
+  "numpy": "2.2.6",
+  "platform": "Windows-11-10.0.26200-SP0"
+}

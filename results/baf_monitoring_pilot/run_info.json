@@ -1,0 +1,10 @@
+{
+  "name": "baf_monitoring_pilot",
+  "status": "complete",
+  "smoke_mode": false,
+  "seconds": 1002.067,
+  "cells_recorded": 10,
+  "python": "3.13.3",
+  "numpy": "2.2.6",
+  "platform": "Windows-11-10.0.26200-SP0"
+}
