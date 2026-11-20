@@ -8,3 +8,15 @@ __pycache__/
 venv/
 .env
 *.pkl
+
+AGENTS.md
+PLAN.md
+recovery/
+legacy/
+*.egg-info/
+.vscode/
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.blg
