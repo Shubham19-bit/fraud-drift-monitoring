@@ -20,3 +20,15 @@ legacy/
 *.fls
 *.fdb_latexmk
 *.blg
+
+AGENTS.md
+PLAN.md
+recovery/
+legacy/
+*.egg-info/
+.vscode/
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.blg
