@@ -36,20 +36,20 @@
 
 \title{Monitoring Banking Fraud Models under Mimicry and Drift}
 
-\author{\IEEEauthorblockN{Author 1}
-\IEEEauthorblockA{Affiliation 1}
+\author{\IEEEauthorblockN{Sonam Raj Gupta}
+\IEEEauthorblockA{Arkansas State University\\Jonesboro, AR, USA}
 \and
-\IEEEauthorblockN{Author 2}
-\IEEEauthorblockA{Affiliation 2}
+\IEEEauthorblockN{Shubham Raj Gupta}
+\IEEEauthorblockA{BITS Pilani, K K Birla Goa Campus\\Goa, India}
 \and
-\IEEEauthorblockN{Author 3}
-\IEEEauthorblockA{Affiliation 3}
+\IEEEauthorblockN{S M Zia Ur Rashid}
+\IEEEauthorblockA{The University of Tulsa\\Tulsa, OK, USA}
 \and
-\IEEEauthorblockN{Author 4}
-\IEEEauthorblockA{Affiliation 4}
+\IEEEauthorblockN{Deepa Gurung}
+\IEEEauthorblockA{\todo{affiliation}}
 \and
-\IEEEauthorblockN{Author 5}
-\IEEEauthorblockA{Affiliation 5}}
+\IEEEauthorblockN{Suman Rath}
+\IEEEauthorblockA{The University of Tulsa\\Tulsa, OK, USA}}
 
 \maketitle
 
@@ -130,7 +130,9 @@ FWDT-delayed replaces $f_0$ and $\pi$ by estimates $\hat f_0,\hat\pi$ from an ea
 +\Big(\sum_b w_b(f_{1,b}-f_{0,b})\Big)^2\frac{\hat\pi(1-\hat\pi)}{m},
 \label{eq:vardelayed}
 \end{multline}
-where $\sigma_w^2(g)=\sum_b w_b^2g_b-(\sum_b w_bg_b)^2$, $m_0$ is the number of legitimate rows and $m$ the number of rows in the labelled window, and $n_1$ the number of reference frauds. If the labelled window predates the monitored window by a period over which legitimate customers keep drifting, $\hat f_0$ is stale and FWDT-delayed alarms on that drift too; the label delay trades power against false alarms. The labelled window enters only through $\hat f_0$ and $\hat\pi$, so windows with the same legitimate rows give identical results (fresh and stale labels coincide under mimicry).
+where $\sigma_w^2(g)=\sum_b w_b^2g_b-(\sum_b w_bg_b)^2$, $m_0$ is the number of legitimate rows and $m$ the number of rows in the labelled window, and $n_1$ the number of reference frauds. If the labelled window predates the monitored window by a period over which legitimate customers keep drifting, $\hat f_0$ is stale and FWDT-delayed alarms on that drift too; the label delay trades power against false alarms.
+
+In deployment, FWDT-static needs a labelled reference period, here one month, to fit the bin edges and weights once, and labels only when that reference is refreshed; FWDT-delayed also needs the labels of one earlier window. Scoring a window costs one pass over its $n$ model scores to bin them plus an $O(K)$ dot product, with $K=20$ in all experiments, so the monitor adds negligible computation to the scores the model already produces. Its gain over the alert-rate test is limited by construction: the alert rate is the member of the same family with an indicator weight on the region above the threshold, which already carries most of the mimicry signal, so weighting every bin can add only the signal in the remaining bins. The labelled window enters only through $\hat f_0$ and $\hat\pi$, so windows with the same legitimate rows give identical results (fresh and stale labels coincide under mimicry).
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -159,7 +161,7 @@ For the attacker study (Section~\ref{sec:adaptive}) we evaluate naive mimicry at
 
 In the cost study, cost~$=\sum_{i\in\mathrm{FN}}L_i+c_f\cdot\mathrm{FP}+c_q\max(0,\text{alerts}-C)$ with $L_i$ the proposed credit limit, $c_f/\bar L\in\{0.001,0.01,0.05\}$, capacity $C\in\{0.5,1,2\}\%$ of the month and $c_q=5c_f$ (an assumption). Policies are a fixed threshold, a cost-optimal threshold, retraining every month, and retraining after an alarm of each detector, simulated month by month with a one-month label delay (initial model on months 0 to 2, evaluation on months 4 to 7). Fairness compares customers aged $<50$ and $\geq50$.
 
-For reproducibility, BAF is public \cite{jesus2022turning}. All runs use seeds 0 to 4, hyper-parameters tuned once per variant on months 0 to 5, and YAML configurations copied next to each run's results. The number of FWDT score bins ($K=20$) was not varied. Code and results will be released at \todo{repository URL}.
+For reproducibility, BAF is public \cite{jesus2022turning}. All runs use seeds 0 to 4, hyper-parameters tuned once per variant on months 0 to 5, and YAML configurations copied next to each run's results. The number of FWDT score bins ($K=20$) was not varied. Code and results are available at \url{https://github.com/Shubham19-bit/fraud-drift-monitoring}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Results}
