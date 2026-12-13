@@ -11,7 +11,7 @@ A missed fraud is paid for in losses, while a false alarm only costs analyst tim
 - **Why: a 1/π² scaling law.** For a change confined to fraud, the window a population-level, first-moment monitor needs grows like **π⁻²**, where π is fraud prevalence. A synthetic generator reproduces this with pooled log-log slopes of −2.27 to −1.84. A monitor that reads delayed labels scales as π⁻¹.
 - **A targeted test: FWDT (Fraud-Weighted Drift Test).** It weights model-score bins by the direction fraud moves when it mimics. It reaches 80% power within **5,596 to 13,335 applications** and is the most sensitive label-free monitor here. It is ahead of the alert-rate test in every seed at the headline setting, but with five seeds **the difference is not statistically significant**.
 - **Practical reading:** no single monitor covers both mimicry and natural drift. FWDT is nearly blind to natural drift by design, so run a population monitor *and* a directional score monitor, and confirm alarms with delayed labels.
-- In one simulated cost study, drift-triggered retraining changes operating cost by at most 3.0%.
+- In one simulated cost study, drift-triggered retraining changes operating cost by at most 3.4% (test months 6–7).
 
 ## Data
 [Bank Account Fraud (BAF) dataset suite](https://github.com/feedzai/bank-account-fraud) (Jesus et al., NeurIPS 2022): six variants of 1,000,000 account-opening applications over eight months. BAF is a privacy-preserving benchmark generated from real bank data. Months 0–4 are used for training, month 5 for validation and calibration, and months 6–7 for testing. The data is not stored in this repo; `scripts/download_baf.py` downloads it (requires Kaggle credentials).

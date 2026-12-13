@@ -13,6 +13,7 @@ protocol:
   initial_train_months: [0, 1, 2]
   calib_month: 3
   eval_months: [4, 5, 6, 7]
+  report_months: [6, 7]  # months 4-5 are burn-in: training/validation months in the main protocol
   delay: 1
   holdout_frac: 0.3      # share of the newest labelled month kept to calibrate a retrained model
 

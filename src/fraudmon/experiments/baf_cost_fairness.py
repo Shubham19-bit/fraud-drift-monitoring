@@ -109,6 +109,9 @@ def fairness_delta(records: pd.DataFrame, headline: dict[str, Any]) -> pd.DataFr
 
 def summarize(run: Run, cfg: dict[str, Any]) -> dict[str, Path]:
     records = records_frame(run)
+    report = cfg["protocol"].get("report_months")
+    if report:  # simulate all eval months, report only the main protocol's test months
+        records = records[records["month"].isin(report)]
     summary = cost_summary(records)
     delta = fairness_delta(records, cfg["headline_cost"])
     decisions = (
