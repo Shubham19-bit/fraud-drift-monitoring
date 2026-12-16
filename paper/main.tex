@@ -36,12 +36,13 @@
 
 \title{Monitoring Banking Fraud Models under Mimicry and Drift}
 
-\author{\IEEEauthorblockN{Sonam Raj Gupta\IEEEauthorrefmark{1}, Shubham Raj Gupta\IEEEauthorrefmark{2}, S M Zia Ur Rashid\IEEEauthorrefmark{3}, Deepa Gurung\IEEEauthorrefmark{4} and Suman Rath\IEEEauthorrefmark{3}}
-\IEEEauthorblockA{\IEEEauthorrefmark{1}\todo{dept.}, Arkansas State University, Jonesboro, AR, USA\quad
-\IEEEauthorrefmark{2}\todo{dept.}, BITS Pilani, K K Birla Goa Campus, Goa, India\\
-\IEEEauthorrefmark{3}\todo{dept.}, The University of Tulsa, Tulsa, OK, USA\quad
-\IEEEauthorrefmark{4}\todo{affiliation}\\
-Email: sonamraj.gupta@smail.astate.edu, f20230145@goa.bits-pilani.ac.in, ziaur-rashid@utulsa.edu,\\ grgdips110@gmail.com, suman-rath@utulsa.edu}}
+\author{\IEEEauthorblockN{Sonam Raj Gupta\textsuperscript{a}, Shubham Raj Gupta\textsuperscript{b}, S M Zia Ur Rashid\textsuperscript{c}, Deepa Gurung\textsuperscript{d}, Suman Rath\textsuperscript{c}}
+\IEEEauthorblockA{\textsuperscript{a}\textit{Dept. of Economics and Finance, Arkansas State University, Jonesboro, AR, USA}\\
+\textsuperscript{b}\textit{Dept. of Electrical and Electronics Engineering, BITS Pilani, K. K. Birla Goa Campus, Goa, India}\\
+\textsuperscript{c}\textit{Dept. of Electrical and Computer Engineering, The University of Tulsa, Tulsa, OK, USA}\\
+\textsuperscript{d}\textit{Dept. of Business Administration, Joongbu University, Seoul, South Korea}\\[4pt]
+Email: sonamraj.gupta@smail.astate.edu, f20230145@goa.bits-pilani.ac.in,\\
+smziaurrashid@gmail.com, grgdips110@gmail.com, suman-rath@utulsa.edu}}
 
 \maketitle
 
@@ -253,7 +254,6 @@ In Variant V the columns \feat{x1} and \feat{x2}, which the benchmark appends to
 \subsection{Adaptive attackers and operating cost}
 \label{sec:adaptive}
 
-Table~\ref{tab:advpower} and Fig.~\ref{fig:adaptive} show detection power at $n=20{,}000$, $\pi=0.01$, $k=5$.
 
 \begin{table}[!t]
 \caption{Detection power at $\pi=0.01$, $n=20{,}000$, $k=5$ for Base / IV / V. Monitor-aware: monitors cover all features; the 50\%-coverage results differ by at most \AdaptMaxGap{}.}
@@ -263,7 +263,7 @@ Table~\ref{tab:advpower} and Fig.~\ref{fig:adaptive} show detection power at $n=
 \fitcol{../results/tables/tab_adaptive_power.tex}
 \end{table}
 
-The monitor-aware attacker is indistinguishable from naive mimicry: evasion, recall drop and detector power (within \AdaptMaxGap{}) match at either monitor coverage, because PSI and KS were already close to blind to the naive attacker. Input monitors can be evaded, but not because the attacker adapts. BBSD is as blind as PSI to the naive and monitor-aware attackers (power at most \AdaptBbsdNaiveHi{}). Only the alert-rate monitor and FWDT detect them, and even at $n=20{,}000$ only partly.
+The monitor-aware attacker is indistinguishable from naive mimicry (Table~\ref{tab:advpower}, Fig.~\ref{fig:adaptive}): evasion, recall drop and detector power (within \AdaptMaxGap{}) match at either monitor coverage, because PSI and KS were already close to blind to the naive attacker. Input monitors can be evaded, but not because the attacker adapts. BBSD is as blind as PSI to the naive and monitor-aware attackers (power at most \AdaptBbsdNaiveHi{}). Only the alert-rate monitor and FWDT detect them, and even at $n=20{,}000$ only partly.
 
 The model-aware attacker is the most harmful and the most detectable. It evades \ModelEvLo{} to \ModelEvHi{} of the frauds the unattacked model catches, with recall drops of \ModelDropLo{} to \ModelDropHi{}, but BBSD, alert rate and FWDT reach power of at least \AdaptBbsdModelLo{}, because pushing fraud scores below the threshold moves the score distribution; PSI stays at most \AdaptPsiModelHi{}. So the expectation that score-based monitors cannot be evaded without paying a visible price holds only for this attacker, which makes no attempt to hide. Whether a score attacker that keeps the FWDT or alert-rate statistic below its threshold can still lower recall is open: our attacker has no stealth constraint, and none was tested.
 
