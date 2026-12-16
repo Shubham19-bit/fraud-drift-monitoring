@@ -44,38 +44,47 @@
 \author{\IEEEauthorblockN{Sonam Raj Gupta}
 \IEEEauthorblockA{\textit{Dept. of Economics} \\
 \textit{and Finance} \\
-\textit{Arkansas State University}\\
+\textit{Arkansas State} \\
+\textit{University} \\
 Jonesboro, AR, USA \\
-sonamraj.gupta@smail.astate.edu}
+sonamraj.gupta@ \\
+smail.astate.edu}
 \and
 \IEEEauthorblockN{Shubham Raj Gupta}
 \IEEEauthorblockA{\textit{Dept. of Electrical and} \\
 \textit{Electronics Engineering} \\
-\textit{BITS Pilani,} \\
-\textit{K. K. Birla Goa Campus}\\
+\textit{BITS Pilani, K. K.} \\
+\textit{Birla Goa Campus} \\
 Goa, India \\
-f20230145@goa.bits-pilani.ac.in}
+f20230145@ \\
+goa.bits-pilani.ac.in}
 \and
 \IEEEauthorblockN{S M Zia Ur Rashid}
 \IEEEauthorblockA{\textit{Dept. of Electrical and} \\
 \textit{Computer Engineering} \\
-\textit{The University of Tulsa}\\
+\textit{The University} \\
+\textit{of Tulsa} \\
 Tulsa, OK, USA \\
-smziaurrashid@gmail.com}
-\linebreakand
+smziaurrashid@ \\
+gmail.com}
+\and
 \IEEEauthorblockN{Deepa Gurung}
 \IEEEauthorblockA{\textit{Dept. of Business} \\
 \textit{Administration} \\
-\textit{Joongbu University}\\
+\textit{Joongbu} \\
+\textit{University} \\
 Seoul, South Korea \\
-grgdips110@gmail.com}
+grgdips110@ \\
+gmail.com}
 \and
 \IEEEauthorblockN{Suman Rath}
 \IEEEauthorblockA{\textit{Dept. of Electrical and} \\
 \textit{Computer Engineering} \\
-\textit{The University of Tulsa}\\
+\textit{The University} \\
+\textit{of Tulsa} \\
 Tulsa, OK, USA \\
-suman-rath@utulsa.edu}}
+suman-rath@ \\
+utulsa.edu}}
 
 \maketitle
 
@@ -282,7 +291,7 @@ Variants IV and V carry the benchmark's built-in temporal shifts. We also descri
 
 In Base the three velocity features move most (PSI \DriftVelFourW{}, \DriftVelTwentyFourH{} and \DriftVelSixH{} for \feat{velocity\_4w}, \feat{velocity\_24h} and \feat{velocity\_6h}), and as much among legitimate rows alone (\DriftVelFourWLegit{}, \DriftVelTwentyFourHLegit{}, \DriftVelSixHLegit{}), so this is a change in the customer population rather than in fraud; none is among the model's five most important features, consistent with Table~\ref{tab:shift}, including in Base, where recall did not fall.
 
-In Variant V the columns \feat{x1} and \feat{x2}, which the benchmark appends to induce a separability bias, look unchanged over all rows (PSI \DriftXOneAll{} and \DriftXTwoAll{}) but move strongly among fraud rows (\DriftXOneFraud{} and \DriftXTwoFraud{}). The mean score of fraud rows falls from \DriftVFraudRef{} to \DriftVFraudTest{} (months 6 and 7) while that of legitimate rows moves from \DriftVLegitRef{} to \DriftVLegitTest{}, and recall at the month-5 threshold falls from \DriftVRecallRef{} to \DriftVRecallTest{}. This is the fraud-only shift of Section~\ref{sec:theory} on real data, which a monitor over every application does not see (qualitatively: the all-rows PSI is below the fraud-only sampling floor of about \DriftFraudFloor{}). The monitors in Table~\ref{tab:shift} do alarm here, but because of unrelated population-wide changes: the right warning with the wrong diagnosis. Legitimate rows also move slightly (their false-positive rate rises from 5\% to \DriftVFprTest{}\%) and, at about 99\% of a window, can mask a fraud-only shift in a statistic that assumes an unchanged legitimate distribution, as the angle analysis above shows for FWDT-static at $\pi\leq0.01$.
+In Variant V the columns \feat{x1} and \feat{x2}, which the benchmark appends to induce a separability bias, look unchanged over all rows (PSI \DriftXOneAll{} and \DriftXTwoAll{}) but move strongly among fraud rows (\DriftXOneFraud{} and \DriftXTwoFraud{}). The mean score of fraud rows falls from \DriftVFraudRef{} to \DriftVFraudTest{} (months 6 and 7) while that of legitimate rows moves from \DriftVLegitRef{} to \DriftVLegitTest{}, and recall at the month-5 threshold falls from \DriftVRecallRef{} to \DriftVRecallTest{}. This is the fraud-only shift of Section~\ref{sec:theory} on real data, which a monitor over every application does not see. The monitors in Table~\ref{tab:shift} do alarm here, but because of unrelated population-wide changes: the right warning with the wrong diagnosis. Legitimate rows also move slightly (their false-positive rate rises from 5\% to \DriftVFprTest{}\%) and, at about 99\% of a window, can mask a fraud-only shift in a statistic that assumes an unchanged legitimate distribution, as the angle analysis above shows for FWDT-static at $\pi\leq0.01$.
 
 \subsection{Adaptive attackers and operating cost}
 \label{sec:adaptive}
