@@ -37,15 +37,16 @@
 \title{Monitoring Banking Fraud Models under Mimicry and Drift}
 
 \author{\IEEEauthorblockN{Sonam Raj Gupta\IEEEauthorrefmark{1}, Shubham Raj Gupta\IEEEauthorrefmark{2}, S M Zia Ur Rashid\IEEEauthorrefmark{3}, Deepa Gurung\IEEEauthorrefmark{4} and Suman Rath\IEEEauthorrefmark{3}}
-\IEEEauthorblockA{\IEEEauthorrefmark{1}Arkansas State University, Jonesboro, AR, USA\quad
-\IEEEauthorrefmark{2}BITS Pilani, K K Birla Goa Campus, Goa, India\\
-\IEEEauthorrefmark{3}The University of Tulsa, Tulsa, OK, USA\quad
-\IEEEauthorrefmark{4}\todo{affiliation}}}
+\IEEEauthorblockA{\IEEEauthorrefmark{1}\todo{dept.}, Arkansas State University, Jonesboro, AR, USA\quad
+\IEEEauthorrefmark{2}\todo{dept.}, BITS Pilani, K K Birla Goa Campus, Goa, India\\
+\IEEEauthorrefmark{3}\todo{dept.}, The University of Tulsa, Tulsa, OK, USA\quad
+\IEEEauthorrefmark{4}\todo{affiliation}\\
+Email: sonamraj.gupta@smail.astate.edu, f20230145@goa.bits-pilani.ac.in, ziaur-rashid@utulsa.edu,\\ grgdips110@gmail.com, suman-rath@utulsa.edu}}
 
 \maketitle
 
 \begin{abstract}
-Banks watch their fraud models with drift monitors on input features and on model scores. Fraud is rare, so a change confined to fraudulent applications moves the monitored distribution in proportion to the fraud prevalence $\pi$. For population-level, first-moment monitors (PSI, a one-feature KS test, an alert-rate test) we derive that the window needed for detection grows like $\pi^{-2}$; a synthetic generator reproduces this with pooled log--log slopes between \SlopeLo{} and \SlopeHi{}, but we do not test the law on real data. On the Bank Account Fraud (BAF) benchmark (overall fraud rate \DataFraudPct\%), mimicry of five features lowers recall at a fixed threshold by \HarmBase{} to \HarmV{}, yet PSI, KS, MMD, a classifier two-sample test and a black-box score test do not reach 80\% power at $\pi=0.03$ with up to 50{,}000 applications in any of three variants. Our weighted score test, the Fraud-Weighted Drift Test (FWDT), is the most sensitive label-free monitor here and is ahead of an alert-rate test in every seed at the headline setting, but five seeds cannot show significance; it is also nearly blind to natural drift in two variants and ignores a legitimate-population shift by design, so it complements population monitors. Naive mimicry evades input monitors; a white-box attacker with no stealth constraint does the most damage but is the easiest to detect. In one simulated setting, drift-triggered retraining changes operating cost by at most \CostMaxDevPct\%. All real-data results come from one benchmark.
+Banks watch their fraud models with drift monitors on input features and on model scores. Fraud is rare, so a change confined to fraudulent applications moves the monitored distribution in proportion to the fraud prevalence. For population-level, first-moment monitors (PSI, a one-feature KS test, an alert-rate test) we derive that the window needed for detection grows with the inverse square of the prevalence; a synthetic generator reproduces this with pooled log--log slopes between \SlopeLo{} and \SlopeHi{}, but we do not test the law on real data. On the Bank Account Fraud (BAF) benchmark (overall fraud rate \DataFraudPct\%), mimicry of five features lowers recall at a fixed threshold by \HarmBase{} to \HarmV{}, yet PSI, KS, MMD, a classifier two-sample test and a black-box score test do not reach 80\% power at a 3\% fraud prevalence with up to 50{,}000 applications in any of three variants. Our weighted score test, the Fraud-Weighted Drift Test (FWDT), is the most sensitive label-free monitor here and is ahead of an alert-rate test in every seed at the headline setting, but five seeds cannot show significance; it is also nearly blind to natural drift in two variants and ignores a legitimate-population shift by design, so it complements population monitors. Naive mimicry evades input monitors; a white-box attacker with no stealth constraint does the most damage but is the easiest to detect. In one simulated setting, drift-triggered retraining changes operating cost by at most \CostMaxDevPct\%. All real-data results come from one benchmark.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -132,7 +133,7 @@ In deployment, FWDT-static needs one labelled reference month to fit its bins an
 
 The data are Bank Account Fraud \cite{jesus2022turning}: six variants of \DataRows{} account-opening applications over eight months, with an overall fraud rate of \DataFraudPct\%. Months 0 to 4 are training, month 5 is validation and months 6 and 7 are test; thresholds, calibration and hyper-parameter tuning use months 0 to 5 only. In the Base variant the validation month has a fraud rate of \ValPrevPct\%, and test months 6 and 7 have \TestPrevSixPct\% and \TestPrevSevenPct\%. Monitoring uses Base and the two variants with a built-in shift (IV, V); the cost study adds II and III.
 
-We use LightGBM \cite{ke2017lightgbm} with hyper-parameters tuned once per variant, and logistic regression as a reference; the alert threshold is the 5\% false-positive-rate point on month 5 (Table~\ref{tab:baseline}). Because this threshold and every detector's threshold are set on month 5 and the test months have a higher fraud rate, realised test false-positive rates (\TestFprLo{} to \TestFprHi{}\% for LightGBM) and detector false-alarm rates on held-out null windows (\FaHoldoutLo{} to \FaHoldoutHi{}\% on average) exceed the 5\% targets. FPR ratios for Variants II to V are lower than in the benchmark paper's figure (read off a plot) for a cause we have not located, so the fairness results describe our pipeline.
+We use LightGBM \cite{ke2017lightgbm} with hyper-parameters tuned once per variant, and logistic regression as a reference; the alert threshold is the 5\% false-positive-rate point on month 5 (Table~\ref{tab:baseline}). Because this threshold and every detector's threshold are set on month 5 and the test months have a higher fraud rate, realised test false-positive rates (\TestFprLo{} to \TestFprHi{}\% for LightGBM) and detector false-alarm rates on held-out null windows (\FaHoldoutLo{} to \FaHoldoutHi{}\% on average) exceed the 5\% targets.
 
 \begin{table}[!t]
 \caption{Test performance on BAF (months 6 and 7), thresholds from month 5; mean (SD) over five seeds. Recall is at 5\% FPR; the FPR ratio is FPR(age $<50$) over FPR(age $\geq50$) for LightGBM; logistic regression has no seed SD.}
@@ -152,7 +153,7 @@ For the attacker study (Section~\ref{sec:adaptive}) we evaluate naive mimicry at
 
 In the cost study, cost~$=\sum_{i\in\mathrm{FN}}L_i+c_f\cdot\mathrm{FP}+c_q\max(0,\text{alerts}-C)$ with $L_i$ the proposed credit limit, $c_f/\bar L\in\{0.001,0.01,0.05\}$, capacity $C\in\{0.5,1,2\}\%$ of the month and $c_q=5c_f$ (an assumption). Policies are a fixed threshold, a cost-optimal threshold, retraining every month, and retraining after an alarm of each detector, simulated month by month with a one-month label delay (initial model on months 0 to 2, months 4 and 5 as burn-in, reporting on test months 6 and 7). Fairness compares customers aged $<50$ and $\geq50$.
 
-For reproducibility, BAF is public \cite{jesus2022turning}. All runs use seeds 0 to 4, hyper-parameters tuned once per variant on months 0 to 5, and YAML configurations copied next to each run's results. The number of FWDT score bins ($K=20$) was not varied. Code and results are available at \url{https://github.com/Shubham19-bit/fraud-drift-monitoring}.
+All runs use seeds 0 to 4 on the public BAF data; code, configurations and results are at \url{https://github.com/Shubham19-bit/fraud-drift-monitoring}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Results}
