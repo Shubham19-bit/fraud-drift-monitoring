@@ -83,11 +83,27 @@ s.addNotes("Introduce the question: can the drift monitors banks rely on notice 
 
 // ---------------- 2. Setting
 s = content("Motivation", "Banks watch fraud models with drift monitors");
-point(s, 1, 0.6, 1.4, 4.2, "Input monitors", "PSI and KS tests on application features");
-point(s, 2, 0.6, 2.5, 4.2, "Score monitors", "Two-sample tests on the model score, alert-rate dashboards");
-point(s, 3, 0.6, 3.6, 4.2, "Designed for population drift", "They ask: has the whole customer base changed?");
-stat(s, 5.6, 1.5, 3.8, "1.10%", "of applications are fraud, so fraud is a thin slice of every window", C.accent2);
-s.addNotes("Monitors were built for the whole population moving. Fraud is about 1 in 100 applications.");
+point(s, 1, 0.6, 1.4, 4.9, "Input monitors", "Compare features (income, device, ...) with a normal month: PSI, KS");
+point(s, 2, 0.6, 2.5, 4.9, "Score monitors", "Compare model scores or the share flagged: KS on scores, alert rate");
+point(s, 3, 0.6, 3.6, 4.9, "Both pool every application", "They ask: has the whole customer base changed?");
+// 100 applications, one of them fraud
+for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) {
+  const fraud = r === 3 && c === 6;
+  s.addShape(pres.shapes.OVAL, { x: 6.15 + c * 0.3, y: 1.4 + r * 0.3, w: 0.2, h: 0.2,
+    fill: { color: fraud ? C.accent2 : C.accent3 }, line: { color: fraud ? C.accent2 : C.accent3 },
+    objectName: fraud ? "fraud dot" : `dot ${r}-${c}` });
+}
+tb(s, [
+  { text: "1 in 100", options: { bold: true, color: C.accent2, fontSize: 20, breakLine: true } },
+  { text: "applications is fraud (1.10% in BAF)", options: { fontSize: 14, color: C.text1 } },
+], { x: 5.9, y: 4.5, w: 3.5, h: 0.7, align: "center" });
+s.addNotes([
+  "Banks monitor fraud models with tools built to catch the whole customer base changing.",
+  "Input monitors compare application features with a normal month; score monitors compare the model's scores, or simply the share of applications flagged (the alert rate).",
+  "Example: a bank gets 10,000 applications a week, 100 of them fraud. In a normal week 558 are flagged: 500 good customers and 58 frauds.",
+  "Both kinds of monitor pool all 10,000 applications. If only the 100 frauds change, the 9,900 unchanged customers dominate every comparison.",
+  "Say: these monitors ask whether everyone changed. Fraud is 1 in 100, so when only fraud changes, they barely see it.",
+].join("\n\n"));
 
 // ---------------- 3. Mimicry
 s = content("Motivation", "Mimicry: fraud starts to look legitimate");
