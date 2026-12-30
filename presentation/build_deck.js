@@ -106,12 +106,33 @@ s.addNotes([
 ].join("\n\n"));
 
 // ---------------- 3. Mimicry
-s = content("Motivation", "Mimicry: fraud starts to look legitimate");
-tb(s, "Fraudsters copy good customers on the features the model relies on. The model misses more fraud, but 99% of each window, the legitimate customers, does not move.",
-  { x: 0.6, y: 1.35, w: 4.4, h: 1.6, fontSize: 16, color: C.text1, valign: "top" });
-tb(s, "The pooled data shifts only in proportion to the fraud rate.", { x: 0.6, y: 3.2, w: 4.4, h: 0.8, fontSize: 16, italic: true, color: C.accent1 });
-stat(s, 5.6, 1.5, 3.8, "-0.16 to -0.25", "drop in fraud recall on BAF when fraud mimics 5 features (absolute)", C.accent2);
-s.addNotes("Recall at a fixed threshold falls by 0.161 in Base, 0.196 in IV and 0.247 in V.");
+s = content("Motivation", "Mimicry hurts the model, but monitors stay quiet");
+tb(s, "Mimicry: fraudsters copy good customers on the features the model relies on.",
+  { x: 0.6, y: 1.15, w: 8.8, h: 0.4, fontSize: 16, color: C.text1 });
+[
+  ["What the bank loses", "58 \u2192 42", "frauds caught, out of 100", "More than a quarter of the catches are gone", C.accent2],
+  ["What the monitor sees", "558 \u2192 542", "applications flagged, out of 10,000", "A normal week already varies by about \u00B123", C.accent1],
+].forEach(([h, v, unit, note, col], i) => {
+  const x = 0.6 + i * 4.55;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.75, w: 4.25, h: 2.45, rectRadius: 0.12, fill: { color: C.background2 }, line: { color: C.background2 }, objectName: `panel ${h}` });
+  tb(s, h, { x: x + 0.25, y: 1.9, w: 3.75, h: 0.4, fontSize: 18, bold: true, color: C.text2, align: "center" });
+  tb(s, v, { x: x + 0.25, y: 2.35, w: 3.75, h: 0.75, fontSize: 38, bold: true, color: col, align: "center", fontFace: THEME.headFontFace });
+  tb(s, unit, { x: x + 0.25, y: 3.1, w: 3.75, h: 0.35, fontSize: 14, color: C.text1, align: "center" });
+  tb(s, note, { x: x + 0.25, y: 3.6, w: 3.75, h: 0.4, fontSize: 14, italic: true, color: C.accent6, align: "center" });
+});
+tb(s, [
+  { text: "On BAF: ", options: { bold: true, color: C.accent2 } },
+  { text: "mimicking 5 features cuts fraud recall by 0.16 to 0.25", options: { color: C.text1 } },
+], { x: 0.6, y: 4.4, w: 8.8, h: 0.4, fontSize: 16 });
+tb(s, "Panels: illustrative week with 1% fraud.", { x: 0.6, y: 4.9, w: 8.3, h: 0.3, fontSize: 11, color: C.accent6 });
+s.addNotes([
+  "Mimicry means fraudsters change their applications to look like good customers on the features the model uses.",
+  "Same bank as before: 10,000 applications a week, 100 of them fraud. Before mimicry the model catches 58 of the 100 frauds. Afterwards it catches 42.",
+  "The monitor has no labels, so it cannot see 58 become 42. It sees only the total flagged: 500 good customers plus the caught frauds, so 558 becomes 542.",
+  "The total flagged varies by about 23 (one standard deviation) in ordinary weeks, so a drop of 16 looks like any other week.",
+  "The weekly figures are illustrative. The measured result on BAF is a recall drop of 0.161 in Base, 0.196 in Variant IV and 0.247 in Variant V.",
+  "Say: the bank loses more than a quarter of its catches, and the dashboard shows an ordinary week.",
+].join("\n\n"));
 
 // ---------------- 4. Question and contributions
 s = content("Motivation", "Question and contributions");
