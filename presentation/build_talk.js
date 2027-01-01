@@ -1,4 +1,4 @@
-// Builds presentation/CCWC2027_talk.pptx: 14 low-text slides plus 2 backup; the explanation lives in the notes.
+// Builds presentation/CCWC2027_talk.pptx: 14 low-text slides; the explanation lives in the notes.
 // NODE_PATH needs pptxgenjs, react, react-dom, react-icons, sharp. PPTX_SKILL points at the pptx skill.
 const path = require("path");
 const pptxgen = require("pptxgenjs");
@@ -313,45 +313,9 @@ const chartBase = () => ({
   s.addNotes([
     "Three things to take home. Use a standard monitor to notice when everyone changes. Use a targeted monitor like FWDT to notice when only fraud changes. And when the true labels arrive, use them to confirm.",
     "Thank you. I am happy to take questions.",
+    "Detail if asked, smarter attackers: an attacker who knows the model itself gets 99 of 100 previously caught frauds through, but FWDT then alarms in 98 of 100 batches, because pushing scores that low leaves a visible mark. (Base, full copying, 1% fraud.) We did not test an attacker who tries to hide from FWDT.",
+    "Detail if asked, retraining: in our simulation, retraining on alarms changed cost by at most 3.4%, and it widened the gap in false alarms between older and younger customers. One simulated setting with assumed costs.",
   ].join("\n\n"));
-
-  sec("Backup");
-  // 15 (backup) -----------------------------------------------------------------
-  s = slide("Backup: smarter attackers", [
-    "BACKUP: show only if someone asks about smarter attackers.",
-    "We tried three attackers. The first just copies good customers. The second also knows what the monitors check. The third knows the model itself and changes whatever lowers its score most.",
-    "The orange bars show how much fraud gets past the model. The third attacker is devastating: 99 of 100 frauds the model used to catch now get through.",
-    "But look at the teal bars. FWDT catches that attack almost every time, because pushing scores that low leaves a visible mark.",
-    "Knowing the monitors did not help the second attacker, because the standard monitors were nearly blind already.",
-    "One caution: our strongest attacker did not try to hide. A careful attacker who stays under the alarm level is still an open question.",
-    "Detail if asked: Base, batches of 20,000, 1% fraud, full-strength attack on 5 features. FWDT power is 0.64, 0.65 and 0.98.",
-    "Why these numbers are higher than in the main talk: here fraud copies good customers fully, not halfway, and we count only frauds the model used to catch.",
-  ]);
-  s.addChart(pres.charts.BAR, [
-    { name: "Caught frauds that now get through (of 100)", labels: ["Copies customers", "Knows the monitors", "Knows the model"], values: [62, 61, 99] },
-    { name: "FWDT raises the alarm (of 100)", labels: ["Copies customers", "Knows the monitors", "Knows the model"], values: [64, 65, 98] },
-  ], { ...chartBase(), x: 0.6, y: 1.65, w: 8.8, h: 3.45, barDir: "col", barGrouping: "clustered", barGapWidthPct: 60, chartColors: [C.accent2, C.accent1], valAxisMaxVal: 115,
-    catAxisLabelFontSize: 16, dataLabelFontSize: 18, showLegend: true, legendPos: "b",
-    altText: "Column chart. Frauds that get through: 62, 61, 99. FWDT alarms: 64, 65, 98" });
-  tb(s, "Full copying (not halfway), 1% fraud", { x: 0.6, y: 1.2, w: 8.8, h: 0.4, fontSize: 18 });
-
-  // 16 (backup) -----------------------------------------------------------------
-  s = slide("Backup: retraining is not a cure", [
-    "BACKUP: show only if someone asks whether the bank should retrain.",
-    "A natural reaction to an alarm is to retrain the model. We simulated that, and it changed the total cost by at most 3.4% compared with doing nothing.",
-    "It also had a side effect. Older customers, aged 50 and over, are already wrongly flagged more often than younger ones, and retraining made that gap wider in all four versions we tested.",
-    "This is one simulated setting with assumed costs, so treat it as a warning, not a general rule.",
-    "Detail if asked: costs are measured on months 6 and 7, in Base, II, III and V. The gap in false positive rate grew by 0.001 to 0.027.",
-  ]);
-  const st = [["\u2264 3.4%", "change in cost from retraining", TEAL, fa.FaCoins], ["Wider gap", "in false alarms between older and younger customers", ORANGE, fa.FaBalanceScale]];
-  for (let i = 0; i < 2; i++) {
-    const x = 0.6 + i * 4.55;
-    card(s, x, 1.45, 4.25, 2.9, st[i][0]);
-    await icon(s, st[i][3], x + 1.75, 1.65, 0.75, st[i][2], st[i][0]);
-    tb(s, st[i][0], { x, y: 2.5, w: 4.25, h: 0.75, fontSize: 38, bold: true, color: st[i][2], fontFace: "Cambria", align: "center" });
-    tb(s, st[i][1], { x: x + 0.5, y: 3.3, w: 3.25, h: 0.75, fontSize: 16, align: "center" });
-  }
-  tb(s, "One simulated setting", { x: 0.6, y: 4.6, w: 8.2, h: 0.3, fontSize: 12, color: MID });
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);
