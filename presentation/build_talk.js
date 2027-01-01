@@ -1,4 +1,4 @@
-// Builds presentation/CCWC2027_talk.pptx: 15 low-text slides; the explanation lives in the notes.
+// Builds presentation/CCWC2027_talk.pptx: 14 low-text slides plus 2 backup; the explanation lives in the notes.
 // NODE_PATH needs pptxgenjs, react, react-dom, react-icons, sharp. PPTX_SKILL points at the pptx skill.
 const path = require("path");
 const pptxgen = require("pptxgenjs");
@@ -67,10 +67,11 @@ const chartBase = () => ({
   s.addText("Monitoring Banking Fraud Models under Mimicry and Drift", { placeholder: "title" });
   s.addText([
     { text: "Sonam Raj Gupta, Shubham Raj Gupta, S M Zia Ur Rashid, Deepa Gurung, Suman Rath", options: { breakLine: true } },
-    { text: "IEEE CCWC 2027", options: { bold: true } },
+    { text: "Presenter: Sonam Raj Gupta", options: { bold: true, breakLine: true } },
+    { text: "IEEE CCWC 2027", options: {} },
   ], { placeholder: "body", paraSpaceAfter: 8 });
   s.addNotes([
-    "Good morning. This talk is about one question: if fraudsters learn to look like good customers, will the bank notice?",
+    "Hello everyone. I am Sonam Raj Gupta from Arkansas State University, presenting on behalf of my co-authors. This talk is about one question: if fraudsters learn to look like good customers, will the bank notice?",
     "NEXT: Let me start with how a bank uses a fraud model.",
   ].join("\n\n"));
 
@@ -215,21 +216,28 @@ const chartBase = () => ({
     if (i < 2) arrow(s, x + 1.75, 1.99, 0.85);
   }
   card(s, 0.6, 3.8, 8.8, 0.95, "data card");
-  tb(s, "Bank Account Fraud: 1 million applications in each of 3 versions", { x: 0.6, y: 3.8, w: 8.8, h: 0.95, align: "center", fontSize: 18 });
+  tb(s, "Bank Account Fraud: 3 versions (Base, IV, V), 1 million applications each", { x: 0.6, y: 3.8, w: 8.8, h: 0.95, align: "center", fontSize: 18 });
 
   // 10 -----------------------------------------------------------------
   s = slide("Standard monitors mostly miss it", [
     "This shows how often each monitor raised the alarm, out of 100 batches where fraud was mimicking.",
     "The five standard monitors, in grey, alarm between 8 and 25 times. Remember that 5 would happen by pure chance.",
     "Simply counting flagged applications, the alert rate, does much better, at 78. FWDT is highest at 91.",
-    "Detail if asked: Base version, batches of 20,000, 3% fraud. In IV FWDT reaches 96 against 73 for the flag count, and in V 100 against 95. At 1% fraud every label-free monitor is much weaker: FWDT reaches 27 to 51.",
+    "This is at 3% fraud. At 1% fraud, closer to real life, everyone struggles: FWDT alarms 27 times and the flag count 23. That is the rarity problem from before.",
+    "Detail if asked: Base version, batches of 20,000. In IV FWDT reaches 96 against 73 for the flag count, and in V 100 against 95. At 1% fraud FWDT reaches 31 in IV and 51 in V.",
     "NEXT: Another way to compare them is to ask how much data each one needs.",
   ]);
   s.addChart(pres.charts.BAR, [{ name: "Alarms per 100 batches", labels: ["FWDT (ours)", "Number flagged", "KS", "PSI", "BBSD", "MMD", "C2ST"], values: [91, 78, 25, 20, 17, 8, 8] }], {
-    ...chartBase(), x: 0.6, y: 1.2, w: 8.8, h: 3.6, barDir: "bar", catAxisOrientation: "maxMin", barGapWidthPct: 35, valAxisMaxVal: 100,
+    ...chartBase(), x: 0.6, y: 1.7, w: 6.0, h: 3.35, barDir: "bar", catAxisOrientation: "maxMin", barGapWidthPct: 35, valAxisMaxVal: 100,
     chartColors: [HEX.teal, HEX.navy, HEX.grey, HEX.grey, HEX.grey, HEX.grey, HEX.grey], catAxisLabelFontSize: 16,
     altText: "Bar chart of alarms per 100 batches: FWDT 91, number flagged 78, KS 25, PSI 20, BBSD 17, MMD 8, C2ST 8" });
-  tb(s, "Alarms per 100 batches with mimicry (Base, 20,000 applications, 3% fraud)", { x: 0.6, y: 4.85, w: 8.2, h: 0.3, fontSize: 12, color: MID });
+  tb(s, [{ text: "Alarms per 100 batches, " }, { text: "at 3% fraud", options: { bold: true, color: ORANGE } }], { x: 0.6, y: 1.2, w: 6.0, h: 0.4, fontSize: 18 });
+  card(s, 6.9, 1.7, 2.5, 2.9, "1% fraud card");
+  tb(s, "At 1% fraud", { x: 6.9, y: 1.85, w: 2.5, h: 0.4, bold: true, color: ORANGE, align: "center" });
+  [["FWDT", "27", TEAL], ["Number flagged", "23", NAVY], ["All others", "\u2264 10", MID]].forEach(([n, v, col], i) => {
+    tb(s, n, { x: 7.05, y: 2.45 + i * 0.65, w: 1.45, h: 0.5, fontSize: 14 });
+    tb(s, v, { x: 8.45, y: 2.45 + i * 0.65, w: 0.8, h: 0.5, fontSize: 20, bold: true, color: col, align: "right" });
+  });
 
   // 11 -----------------------------------------------------------------
   s = slide("FWDT needs less data", [
@@ -243,7 +251,7 @@ const chartBase = () => ({
     { name: "Number flagged", labels: ["Base", "IV", "V"], values: [22, 28, 10] },
     { name: "FWDT (ours)", labels: ["Base", "IV", "V"], values: [13, 11, 6] },
   ], { ...chartBase(), x: 0.6, y: 1.25, w: 5.7, h: 3.8, barDir: "col", barGrouping: "clustered", barGapWidthPct: 60, chartColors: [C.text2, C.accent1], valAxisMaxVal: 33,
-    dataLabelFormatCode: '0"k"', catAxisLabelFontSize: 16, showLegend: true, legendPos: "b", showTitle: true, title: "Applications needed to catch mimicry (80% of the time)", titleFontFace: "+mn-lt", titleFontSize: 14, titleColor: HEX.mid,
+    dataLabelFormatCode: '0"k"', catAxisLabelFontSize: 16, showLegend: true, legendPos: "b", showTitle: true, title: "Applications needed to catch mimicry 80% of the time, at 3% fraud", titleFontFace: "+mn-lt", titleFontSize: 14, titleColor: HEX.mid,
     altText: "Column chart in thousands. Number flagged: Base 22, IV 28, V 10. FWDT: Base 13, IV 11, V 6" });
   card(s, 6.6, 1.6, 2.8, 1.75, "standard monitors card");
   tb(s, "> 50k", { x: 6.6, y: 1.75, w: 2.8, h: 0.7, fontSize: 34, bold: true, color: ORANGE, fontFace: "Cambria", align: "center" });
@@ -253,11 +261,11 @@ const chartBase = () => ({
   // 12 -----------------------------------------------------------------
   s = slide("But no single monitor sees everything", [
     "There are two kinds of change. On the left, only fraud changes. On the right, the whole customer base changes, for example because a new kind of customer starts applying.",
-    "Standard monitors mostly miss the first and catch the second. That is PSI, KS, MMD, C2ST and BBSD. FWDT is the other way round.",
+    "Standard monitors mostly miss the first and catch the second. That is PSI, KS, MMD, C2ST and BBSD. FWDT is mostly the other way round, as long as it has enough data.",
     "Why does FWDT miss the second? In that case good customers drift toward higher scores. That is the opposite direction to the one FWDT watches, so it stays silent.",
     "So these are not competitors. They cover for each other.",
     "Detail if asked: when we shift good customers, the standard monitors alarm in 100% of batches and FWDT in 0%. Under the natural change in months 6 and 7, FWDT practically never alarms in Base or IV. In V it does alarm at 3% fraud with large batches. The number flagged reacts to both.",
-    "NEXT: What if the attacker is smarter?",
+    "NEXT: Before I conclude, three limits of this work.",
   ]);
   const cols = [["Only fraud changes", 3.6], ["Everyone changes", 6.6]];
   cols.forEach(([t, x]) => tb(s, t, { x, y: 1.35, w: 2.8, h: 0.5, bold: true, color: NAVY, align: "center" }));
@@ -267,46 +275,27 @@ const chartBase = () => ({
     for (const [ok, x] of [[a, 3.6], [b, 6.6]]) {
       card(s, x, y, 2.8, 1.3, `${name.replace("\n", " ")} ${ok ? "sees" : "misses"}`);
       await icon(s, ok ? fa.FaCheck : fa.FaTimes, x + 0.35, y + 0.3, 0.7, ok ? TEAL : ORANGE, ok ? "sees it" : "misses it");
-      tb(s, ok ? "Sees it" : "Misses it", { x: x + 1.25, y, w: 1.45, h: 1.3, fontSize: 18, bold: true, color: ok ? TEAL : ORANGE });
+      tb(s, ok ? "Mostly\nsees it" : "Mostly\nmisses it", { x: x + 1.25, y, w: 1.45, h: 1.3, fontSize: 18, bold: true, color: ok ? TEAL : ORANGE });
     }
   }
 
   // 13 -----------------------------------------------------------------
-  s = slide("The strongest attack is easiest to spot", [
-    "We tried three attackers. The first just copies good customers. The second also knows what the monitors check. The third knows the model itself and changes whatever lowers its score most.",
-    "The orange bars show how much fraud gets past the model. The third attacker is devastating: 99 of 100 frauds the model used to catch now get through.",
-    "But look at the teal bars. FWDT catches that attack almost every time, because pushing scores that low leaves a visible mark.",
-    "Knowing the monitors did not help the second attacker, because the standard monitors were nearly blind already.",
-    "One caution: our strongest attacker did not try to hide. A careful attacker who stays under the alarm level is still an open question.",
-    "Detail if asked: Base, batches of 20,000, 1% fraud, full-strength attack on 5 features. FWDT power is 0.64, 0.65 and 0.98.",
-    "NEXT: So when an alarm rings, should the bank retrain the model?",
-  ]);
-  s.addChart(pres.charts.BAR, [
-    { name: "Caught frauds that now get through (of 100)", labels: ["Copies customers", "Knows the monitors", "Knows the model"], values: [62, 61, 99] },
-    { name: "FWDT raises the alarm (of 100)", labels: ["Copies customers", "Knows the monitors", "Knows the model"], values: [64, 65, 98] },
-  ], { ...chartBase(), x: 0.6, y: 1.25, w: 8.8, h: 3.8, barDir: "col", barGrouping: "clustered", barGapWidthPct: 60, chartColors: [C.accent2, C.accent1], valAxisMaxVal: 115,
-    catAxisLabelFontSize: 16, dataLabelFontSize: 18, showLegend: true, legendPos: "b",
-    altText: "Column chart. Frauds that get through: 62, 61, 99. FWDT alarms: 64, 65, 98" });
-
-  // 14 -----------------------------------------------------------------
-  s = slide("Retraining on alarms is not a cure", [
-    "A natural reaction to an alarm is to retrain the model. We simulated that, and it changed the total cost by at most 3.4% compared with doing nothing.",
-    "It also had a side effect. Older customers, aged 50 and over, are already wrongly flagged more often than younger ones, and retraining made that gap wider in all four versions we tested.",
-    "This is one simulated setting with assumed costs, so treat it as a warning, not a general rule.",
-    "Detail if asked: costs are measured on months 6 and 7, in Base, II, III and V. The gap in false positive rate grew by 0.001 to 0.027.",
+  s = slide("Three limits of this work", [
+    "First, all our bank results come from one public benchmark. Testing a second dataset is our next step.",
+    "Second, we ran five repeats. FWDT's lead over the flag count is consistent, but not yet statistically significant.",
+    "Third, our mimicry is simulated, and it moves in the direction FWDT expects. A fraudster who deliberately hides from FWDT is still an open question.",
+    "Detail if asked: IEEE-CIS is a candidate second dataset. With five seeds the smallest possible sign-test p-value is 0.0625.",
     "NEXT: So what should a bank do?",
   ]);
-  const st = [["3.4%", "largest change in cost", TEAL, fa.FaCoins], ["Wider gap", "in false alarms between older and younger customers", ORANGE, fa.FaBalanceScale]];
-  for (let i = 0; i < 2; i++) {
-    const x = 0.6 + i * 4.55;
-    card(s, x, 1.45, 4.25, 2.9, st[i][0]);
-    await icon(s, st[i][3], x + 1.75, 1.65, 0.75, st[i][2], st[i][0]);
-    tb(s, st[i][0], { x, y: 2.5, w: 4.25, h: 0.75, fontSize: 38, bold: true, color: st[i][2], fontFace: "Cambria", align: "center" });
-    tb(s, st[i][1], { x: x + 0.5, y: 3.3, w: 3.25, h: 0.75, fontSize: 16, align: "center" });
+  const lims = [[fa.FaDatabase, "One benchmark", "a second dataset is next"], [fa.FaRedo, "Five repeats", "FWDT\u2019s lead is not yet significant"], [fa.FaUserSecret, "Simulated mimicry", "a hiding attacker is not tested"]];
+  for (let i = 0; i < 3; i++) {
+    const y = 1.45 + i * 1.15;
+    await icon(s, lims[i][0], 0.8, y, 0.85, NAVY, lims[i][1]);
+    tb(s, lims[i][1], { x: 2.0, y, w: 3.0, h: 0.85, fontSize: 22, bold: true, color: NAVY });
+    tb(s, lims[i][2], { x: 5.0, y, w: 4.4, h: 0.85, fontSize: 18 });
   }
-  tb(s, "One simulated setting", { x: 0.6, y: 4.6, w: 8.2, h: 0.3, fontSize: 12, color: MID });
 
-  // 15 -----------------------------------------------------------------
+  // 14 -----------------------------------------------------------------
   sec("What to do");
   s = pres.addSlide({ masterName: "Closing", sectionTitle: section });
   s.addText("Watch everyone, watch fraud, then confirm", { placeholder: "title" });
@@ -323,9 +312,46 @@ const chartBase = () => ({
   ], { placeholder: "body" });
   s.addNotes([
     "Three things to take home. Use a standard monitor to notice when everyone changes. Use a targeted monitor like FWDT to notice when only fraud changes. And when the true labels arrive, use them to confirm.",
-    "The main limit of our work is that all the bank results come from one public benchmark. Testing a second dataset is the next step.",
     "Thank you. I am happy to take questions.",
   ].join("\n\n"));
+
+  sec("Backup");
+  // 15 (backup) -----------------------------------------------------------------
+  s = slide("Backup: smarter attackers", [
+    "BACKUP: show only if someone asks about smarter attackers.",
+    "We tried three attackers. The first just copies good customers. The second also knows what the monitors check. The third knows the model itself and changes whatever lowers its score most.",
+    "The orange bars show how much fraud gets past the model. The third attacker is devastating: 99 of 100 frauds the model used to catch now get through.",
+    "But look at the teal bars. FWDT catches that attack almost every time, because pushing scores that low leaves a visible mark.",
+    "Knowing the monitors did not help the second attacker, because the standard monitors were nearly blind already.",
+    "One caution: our strongest attacker did not try to hide. A careful attacker who stays under the alarm level is still an open question.",
+    "Detail if asked: Base, batches of 20,000, 1% fraud, full-strength attack on 5 features. FWDT power is 0.64, 0.65 and 0.98.",
+    "Why these numbers are higher than in the main talk: here fraud copies good customers fully, not halfway, and we count only frauds the model used to catch.",
+  ]);
+  s.addChart(pres.charts.BAR, [
+    { name: "Caught frauds that now get through (of 100)", labels: ["Copies customers", "Knows the monitors", "Knows the model"], values: [62, 61, 99] },
+    { name: "FWDT raises the alarm (of 100)", labels: ["Copies customers", "Knows the monitors", "Knows the model"], values: [64, 65, 98] },
+  ], { ...chartBase(), x: 0.6, y: 1.65, w: 8.8, h: 3.45, barDir: "col", barGrouping: "clustered", barGapWidthPct: 60, chartColors: [C.accent2, C.accent1], valAxisMaxVal: 115,
+    catAxisLabelFontSize: 16, dataLabelFontSize: 18, showLegend: true, legendPos: "b",
+    altText: "Column chart. Frauds that get through: 62, 61, 99. FWDT alarms: 64, 65, 98" });
+  tb(s, "Full copying (not halfway), 1% fraud", { x: 0.6, y: 1.2, w: 8.8, h: 0.4, fontSize: 18 });
+
+  // 16 (backup) -----------------------------------------------------------------
+  s = slide("Backup: retraining is not a cure", [
+    "BACKUP: show only if someone asks whether the bank should retrain.",
+    "A natural reaction to an alarm is to retrain the model. We simulated that, and it changed the total cost by at most 3.4% compared with doing nothing.",
+    "It also had a side effect. Older customers, aged 50 and over, are already wrongly flagged more often than younger ones, and retraining made that gap wider in all four versions we tested.",
+    "This is one simulated setting with assumed costs, so treat it as a warning, not a general rule.",
+    "Detail if asked: costs are measured on months 6 and 7, in Base, II, III and V. The gap in false positive rate grew by 0.001 to 0.027.",
+  ]);
+  const st = [["\u2264 3.4%", "change in cost from retraining", TEAL, fa.FaCoins], ["Wider gap", "in false alarms between older and younger customers", ORANGE, fa.FaBalanceScale]];
+  for (let i = 0; i < 2; i++) {
+    const x = 0.6 + i * 4.55;
+    card(s, x, 1.45, 4.25, 2.9, st[i][0]);
+    await icon(s, st[i][3], x + 1.75, 1.65, 0.75, st[i][2], st[i][0]);
+    tb(s, st[i][0], { x, y: 2.5, w: 4.25, h: 0.75, fontSize: 38, bold: true, color: st[i][2], fontFace: "Cambria", align: "center" });
+    tb(s, st[i][1], { x: x + 0.5, y: 3.3, w: 3.25, h: 0.75, fontSize: 16, align: "center" });
+  }
+  tb(s, "One simulated setting", { x: 0.6, y: 4.6, w: 8.2, h: 0.3, fontSize: 12, color: MID });
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);
